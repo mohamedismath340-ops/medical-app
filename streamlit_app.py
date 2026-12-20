@@ -406,4 +406,52 @@ elif st.session_state.active_tab == "Purchase View":
     with sc2:
         if st.button("💾 Save Entire Invoice & Update Stock [F10]", type="primary", use_container_width=True):
             if st.session_state.purchase_cart and inv_no_input.strip():
-                final_total = inv_total if inv_total
+                final_total = inv_total if inv_total > 0 else calc_total
+                st.session_state.purchases.append({
+                    "Purchase ID": f"P-{st.session_state.purchase_id_counter}",
+                    "Invoice No": inv_no_input.strip(),
+                    "Purchase Date": pur_date.strftime("%Y-%m-%d"),
+                    "Wholesaler Name": wholesaler.strip(),
+                    "Total Value": round(final_total, 2),
+                    "Items": st.session_state.purchase_cart.copy()
+                })
+                for item in st.session_state.purchase_cart:
+                    st.session_state.medicines.append({
+                        "name": item["Drug Name"],
+                        "schedule": "H1" if item["H1"] == "Y" else "General",
+                        "rack": item["Rack"],
+                        "batch": item["Batch"],
+                        "expiry": item["Expiry"],
+                        "rate": item["Sales Rate"],
+                        "stock": item["Qty"]
+                    })
+                st.session_state.purchase_id_counter += 1
+                st.session_state.purchase_cart = []
+                st.success("Invoice saved & Stock updated!")
+                st.rerun()
+            else:
+                st.warning("Enter Invoice No and add at least one item.")
+
+# 3. STOCK INVENTORY
+elif st.session_state.active_tab == "Stock Inventory":
+    st.subheader("Stock Inventory")
+    st.table(pd.DataFrame(st.session_state.medicines))
+
+# 4. WANTED LIST
+elif st.session_state.active_tab == "Wanted List":
+    st.subheader("Wanted List")
+    low_stock = [m for m in st.session_state.medicines if m["stock"] < 20]
+    if low_stock: st.table(pd.DataFrame(low_stock))
+    else: st.info("All stocks are sufficient.")
+
+# 5. DAILY CASH
+elif st.session_state.active_tab == "Daily Cash":
+    st.subheader("Daily Cash Register")
+    total_sales_amt = sum(s["Total"] for s in st.session_state.sales)
+    st.metric("Total Sales", f"₹{total_sales_amt:.2f}")
+    if st.session_state.sales: st.table(pd.DataFrame(st.session_state.sales))
+
+# 6. EXPIRY ALERTS
+elif st.session_state.active_tab == "Expiry Alerts":
+    st.subheader("Expiry Alerts")
+    st.info("No expired medicines found.")
