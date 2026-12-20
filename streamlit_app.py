@@ -4,7 +4,7 @@ import streamlit as st
 
 st.set_page_config(layout="wide", initial_sidebar_state="collapsed")
 
-# Full-Width, Large & Crystal Clear CSS (Marg ERP Style)
+# Ultra-large and bold CSS for maximum readability
 st.markdown(
     """
 <style>
@@ -19,73 +19,73 @@ st.markdown(
         width: 100% !important;
     }
     hr { display: none !important; }
-    div[data-testid="stVerticalBlock"] > div { gap: 0.35rem !important; }
+    div[data-testid="stVerticalBlock"] > div { gap: 0.4rem !important; }
     
-    /* Bigger, Clearer Labels */
+    /* Ultra Clear Labels */
     .stTextInput label, .stSelectbox label, .stNumberInput label, .stDateInput label {
-        font-size: 0.95rem !important;
-        font-weight: 700 !important;
-        line-height: 1.3 !important;
+        font-size: 1.15rem !important;
+        font-weight: 800 !important;
+        line-height: 1.4 !important;
         color: #0f172a !important;
-        margin-bottom: 0.15rem !important;
+        margin-bottom: 0.2rem !important;
     }
     
-    /* Bigger, Clearer Input Boxes */
+    /* Ultra Large Input Boxes */
     .stTextInput input, .stNumberInput input, .stSelectbox div[data-baseweb="select"], .stDateInput input {
-        min-height: 2.35rem !important;
-        height: 2.35rem !important;
-        font-size: 1rem !important;
-        font-weight: 500 !important;
-        padding: 0.3rem 0.6rem !important;
-        border: 1.5px solid #94a3b8 !important;
-        border-radius: 5px !important;
+        min-height: 2.8rem !important;
+        height: 2.8rem !important;
+        font-size: 1.2rem !important;
+        font-weight: 700 !important;
+        padding: 0.4rem 0.8rem !important;
+        border: 2px solid #64748b !important;
+        border-radius: 6px !important;
         color: #0f172a !important;
         background-color: #ffffff !important;
     }
     
     /* Top Navigation Bar */
-    .top-nav { background: #0e2a44; padding: 8px 12px; border-radius: 6px; margin-bottom: 10px; }
+    .top-nav { background: #0e2a44; padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; }
     .top-nav .stButton button {
-        padding: 0.45rem 0.6rem !important;
-        min-height: 2.6rem !important;
-        font-size: 0.95rem !important;
-        font-weight: 700 !important;
-        border-radius: 5px !important;
+        padding: 0.5rem 0.8rem !important;
+        min-height: 3rem !important;
+        font-size: 1.1rem !important;
+        font-weight: 800 !important;
+        border-radius: 6px !important;
     }
     
     /* Headers & Boxes */
     .form-header {
-        font-weight: 800;
-        font-size: 1.1rem;
-        padding-bottom: 5px;
-        margin-bottom: 8px;
+        font-weight: 900;
+        font-size: 1.3rem;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
         color: #0e2a44;
-        border-bottom: 2px solid #cbd5e1;
+        border-bottom: 2.5px solid #94a3b8;
     }
-    .pur-title { font-weight: 800; font-size: 1.25rem; color: #1e293b; text-align: center; margin-bottom: 10px; }
-    .pur-section-title { font-weight: 700; font-size: 1rem; color: #0f172a; background: #e2e8f0; padding: 6px 10px; border-radius: 4px; margin: 10px 0 6px 0; }
+    .pur-title { font-weight: 900; font-size: 1.5rem; color: #1e293b; text-align: center; margin-bottom: 12px; }
+    .pur-section-title { font-weight: 800; font-size: 1.2rem; color: #0f172a; background: #e2e8f0; padding: 8px 12px; border-radius: 6px; margin: 12px 0 8px 0; }
     .summary-box {
         background-color: #004494;
         color: white;
-        padding: 12px 14px;
+        padding: 14px 18px;
         border-radius: 6px;
-        margin: 8px 0;
-        font-weight: 700;
-        font-size: 1.05rem;
+        margin: 10px 0;
+        font-weight: 800;
+        font-size: 1.25rem;
         text-align: center;
     }
     
     /* Table Text Size */
     [data-testid="stDataFrame"] {
-        font-size: 1rem !important;
+        font-size: 1.15rem !important;
     }
     
     /* Bottom F-Key Bar */
-    .f-bar { background: #0f172a; padding: 8px; border-radius: 6px; margin-top: 12px; }
+    .f-bar { background: #0f172a; padding: 10px; border-radius: 6px; margin-top: 14px; }
     .f-btn button {
-        width: 100%; border: none !important; color: white !important; font-weight: 700 !important;
-        font-size: 0.88rem !important; line-height: 1.3 !important; padding: 0.55rem 0.3rem !important;
-        min-height: 3.2rem !important; border-radius: 5px !important;
+        width: 100%; border: none !important; color: white !important; font-weight: 800 !important;
+        font-size: 1rem !important; line-height: 1.4 !important; padding: 0.6rem 0.4rem !important;
+        min-height: 3.5rem !important; border-radius: 6px !important;
     }
     .f1 button { background-color: #1d4ed8 !important; }
     .f2 button { background-color: #b91c1c !important; }
@@ -181,7 +181,7 @@ st.markdown("</div>", unsafe_allow_html=True)
 
 # 1. POS / NEW SALE
 if st.session_state.active_tab == "POS / New Sale":
-    left_col, right_col = st.columns([1.25, 2.75])
+    left_col, right_col = st.columns([1.3, 2.7])
 
     with left_col:
         st.markdown(
@@ -285,7 +285,7 @@ if st.session_state.active_tab == "POS / New Sale":
             else pd.DataFrame(columns=display_cols)
         )
 
-        st.dataframe(df_cart, use_container_width=True, hide_index=True, height=520)
+        st.dataframe(df_cart, use_container_width=True, hide_index=True, height=580)
 
         if st.session_state.show_payment:
             st.info("**Complete Bill - Select Payment Mode**")
@@ -317,7 +317,7 @@ if st.session_state.active_tab == "POS / New Sale":
                     st.success(f"Bill #{bill_no_input} completed via {pay_mode}!")
                     st.rerun()
             with col_conf2:
-                if st.button("❌ Cancel", use_container_width=True):
+                if st.button("_width=True):
                     st.session_state.show_payment = False
                     st.rerun()
 
@@ -391,7 +391,7 @@ if st.session_state.active_tab == "POS / New Sale":
         st.markdown("</div>", unsafe_allow_html=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
-# 2. PURCHASE VIEW (Full-Width & Enter Key support)
+# 2. PURCHASE VIEW
 elif st.session_state.active_tab == "Purchase View":
     st.markdown(
         '<div class="pur-title">Purchase Entry & Invoice Management</div>',
@@ -490,7 +490,7 @@ elif st.session_state.active_tab == "Purchase View":
     else:
         df_hist = pd.DataFrame(columns=hist_cols)
 
-    st.dataframe(df_hist, use_container_width=True, hide_index=True, height=210)
+    st.dataframe(df_hist, use_container_width=True, hide_index=True, height=230)
 
     if st.session_state.selected_pur_items:
         st.markdown(
@@ -583,7 +583,7 @@ elif st.session_state.active_tab == "Purchase View":
         df_pc = pd.DataFrame(st.session_state.purchase_cart)[pc_cols]
     else:
         df_pc = pd.DataFrame(columns=pc_cols)
-    st.dataframe(df_pc, use_container_width=True, hide_index=True, height=200)
+    st.dataframe(df_pc, use_container_width=True, hide_index=True, height=220)
 
     # Save Button
     sc1, sc2, sc3 = st.columns([2, 3, 2])
