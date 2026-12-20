@@ -1,10 +1,9 @@
-from datetime import datetime
 import pandas as pd
 import streamlit as st
 
 st.set_page_config(layout="wide", initial_sidebar_state="collapsed")
 
-# Ultra-compact CSS to fit everything cleanly
+# CSS to remove column borders and tighten layout
 st.markdown(
     """
 <style>
@@ -16,6 +15,10 @@ st.markdown(
         padding-left: 0.6rem !important;
         padding-right: 0.6rem !important;
         max-width: 100%;
+    }
+    div[data-testid="column"] {
+        border: none !important;
+        box-shadow: none !important;
     }
     div[data-testid="stVerticalBlock"] > div { gap: 0.16rem !important; }
     .stTextInput label, .stSelectbox label, .stNumberInput label {
@@ -70,7 +73,6 @@ if "show_payment" not in st.session_state: st.session_state.show_payment = False
 if "bill_no" not in st.session_state: st.session_state.bill_no = 1
 if "daily_cash" not in st.session_state: st.session_state.daily_cash = {"opening": 1000.0, "expenses": 0.0}
 
-# Auto update wanted list
 for med in st.session_state.medicines:
     if med["stock"] < 20 and not any(w["name"] == med["name"] for w in st.session_state.wanted):
         st.session_state.wanted.append(med.copy())
@@ -187,7 +189,6 @@ if st.session_state.active_tab == "POS / New Sale":
                         "Total": sub_total,
                     })
                     
-                    # Auto increment invoice number
                     st.session_state.bill_no += 1
                     st.session_state.cart = []
                     st.session_state.show_payment = False
