@@ -26,29 +26,6 @@ st.markdown("""
     .stTextInput label, .stSelectbox label, .stNumberInput label, .stDateInput label {
         font-size: 0.75rem !important;
         font-weight: 700 !important;
-        if btn_import:
-            st.info("தயவுசெய்து கீழே உள்ள 'Upload Bulk CSV' பகுதி மூலம் ஃபைலைத் தேர்வு செய்யவும்.")
-            uploaded_file = st.file_uploader("Upload Purchase File", type=["csv", "xlsx"])
-            if uploaded_file:
-                if uploaded_file.name.endswith('.csv'):
-                    df_upload = pd.read_csv(uploaded_file)
-                else:
-                    df_upload = pd.read_excel(uploaded_file)
-                
-                st.table(df_upload)
-                if st.button("Confirm Bulk Import"):
-                    for _, row in df_upload.iterrows():
-                        st.session_state.medicines.append({
-                            "name": str(row["Drug Name"]).upper(),
-                            "schedule": "General",
-                            "rack": str(row.get("Rack", "0")),
-                            "batch": str(row["Batch"]),
-                            "expiry": str(row["Expiry"]),
-                            "rate": float(row["Sales Rate"]),
-                            "stock": int(row["Qty"])
-                        })
-                    st.success("எக்செல் ஸ்டாக் வெற்றிகரமாகச் சேர்க்கப்பட்டது!")
-                    st.rerun()
         line-height: 1.1 !important;
         color: #0f172a !important;
     }
@@ -103,6 +80,7 @@ if "bill_no" not in st.session_state: st.session_state.bill_no = 1
 if "purchase_id_counter" not in st.session_state: st.session_state.purchase_id_counter = 1
 if "daily_cash" not in st.session_state: st.session_state.daily_cash = {"opening": 1000.0, "expenses": 0.0}
 if "selected_pur_items" not in st.session_state: st.session_state.selected_pur_items = None
+if "show_excel_uploader" not in st.session_state: st.session_state.show_excel_uploader = False
 
 for med in st.session_state.medicines:
     if med["stock"] < 20 and not any(w["name"] == med["name"] for w in st.session_state.wanted):
@@ -316,6 +294,33 @@ elif st.session_state.active_tab == "Purchase View":
     btn_import = f7.button("Import Excel", use_container_width=True)
     btn_delete = f8.button("Delete", use_container_width=True)
 
+    if btn_import:
+        st.session_state.show_excel_uploader = not st.session_state.show_excel_uploader
+
+    if st.session_state.show_excel_uploader:
+        st.info("தயவுசெய்து எக்செல் அல்லது CSV பைலைத் தேர்வு செய்யவும்:")
+        uploaded_file = st.file_uploader("Upload Excel/CSV", type=["csv", "xlsx"])
+        if uploaded_file:
+            if uploaded_file.name.endswith('.csv'):
+                df_upload = pd.read_csv(uploaded_file)
+            else:
+                df_upload = pd.read_excel(uploaded_file)
+            
+            st.table(df_upload)
+            if st.button("Confirm Bulk Import", type="primary"):
+                for _, row in df_upload.iterrows():
+                    st.session_state.medicines.append({
+                        "name": str(row["Drug Name"]).upper(),
+                        "schedule": "General",
+                        "rack": str(row.get("Rack", "0")),
+                        "batch": str(row["Batch"]),
+                        "expiry": str(row["Expiry"]),
+                        "rate": float(row["Sales Rate"]),
+                        "stock": int(row["Qty"])
+                    })
+                st.success("எக்செல் ஸ்டாக் வெற்றிகரமாகச் சேர்க்கப்பட்டது!")
+                st.session_state.show_excel_uploader = False
+
     # Purchase Invoices History
     st.markdown('<div class="pur-section-title">Purchase Invoices History</div>', unsafe_allow_html=True)
     hist_cols = ["Purchase ID", "Invoice No", "Purchase Date", "Wholesaler Name", "Total Value"]
@@ -328,7 +333,7 @@ elif st.session_state.active_tab == "Purchase View":
 
     if btn_delete and search_inv.strip():
         st.session_state.purchases = [p for p in st.session_state.purchases if str(p["Invoice No"]).lower() != search_inv.strip().lower()]
-        st.success(f"Deleted invoice: {search_inv}")
+        st.warning(f"Deleted invoice: {search_inv}")
         st.rerun()
 
     if btn_view and search_inv.strip():
@@ -337,9 +342,6 @@ elif st.session_state.active_tab == "Purchase View":
             st.session_state.selected_pur_items = match["Items"]
         else:
             st.info("No invoice details found for that Invoice No.")
-
-    if btn_import:
-        st.toast("Use the form below to enter new invoice items.")
 
     if filtered_purchases:
         df_hist = pd.DataFrame(filtered_purchases)[hist_cols]
@@ -404,52 +406,4 @@ elif st.session_state.active_tab == "Purchase View":
     with sc2:
         if st.button("💾 Save Entire Invoice & Update Stock [F10]", type="primary", use_container_width=True):
             if st.session_state.purchase_cart and inv_no_input.strip():
-                final_total = inv_total if inv_total > 0 else calc_total
-                st.session_state.purchases.append({
-                    "Purchase ID": f"P-{st.session_state.purchase_id_counter}",
-                    "Invoice No": inv_no_input.strip(),
-                    "Purchase Date": pur_date.strftime("%Y-%m-%d"),
-                    "Wholesaler Name": wholesaler.strip(),
-                    "Total Value": round(final_total, 2),
-                    "Items": st.session_state.purchase_cart.copy()
-                })
-                for item in st.session_state.purchase_cart:
-                    st.session_state.medicines.append({
-                        "name": item["Drug Name"],
-                        "schedule": "H1" if item["H1"] == "Y" else "General",
-                        "rack": item["Rack"],
-                        "batch": item["Batch"],
-                        "expiry": item["Expiry"],
-                        "rate": item["Sales Rate"],
-                        "stock": item["Qty"]
-                    })
-                st.session_state.purchase_id_counter += 1
-                st.session_state.purchase_cart = []
-                st.success("Invoice saved & Stock updated!")
-                st.rerun()
-            else:
-                st.warning("Enter Invoice No and add at least one item.")
-
-# 3. STOCK INVENTORY
-elif st.session_state.active_tab == "Stock Inventory":
-    st.subheader("Stock Inventory")
-    st.table(pd.DataFrame(st.session_state.medicines))
-
-# 4. WANTED LIST
-elif st.session_state.active_tab == "Wanted List":
-    st.subheader("Wanted List")
-    low_stock = [m for m in st.session_state.medicines if m["stock"] < 20]
-    if low_stock: st.table(pd.DataFrame(low_stock))
-    else: st.info("All stocks are sufficient.")
-
-# 5. DAILY CASH
-elif st.session_state.active_tab == "Daily Cash":
-    st.subheader("Daily Cash Register")
-    total_sales_amt = sum(s["Total"] for s in st.session_state.sales)
-    st.metric("Total Sales", f"₹{total_sales_amt:.2f}")
-    if st.session_state.sales: st.table(pd.DataFrame(st.session_state.sales))
-
-# 6. EXPIRY ALERTS
-elif st.session_state.active_tab == "Expiry Alerts":
-    st.subheader("Expiry Alerts")
-    st.info("No expired medicines found.")
+                final_total = inv_total if inv_total
