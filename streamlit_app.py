@@ -144,14 +144,7 @@ if st.session_state.active_tab == "POS / New Sale":
 
         st.file_uploader("Attach Prescription", type=["jpg", "png", "pdf"], label_visibility="collapsed")
 
-        sub_total = sum(item["Amount"] for item in st.session_state.cart)
-        st.markdown(f"""
-        <div class="summary-bar">
-            <div style="display:flex; justify-content:space-between;"><span><b>Total Items:</b></span><span><b>{len(st.session_state.cart)}</b></span></div>
-            <div style="display:flex; justify-content:space-between;"><span><b>Sub Total:</b></span><span><b>{sub_total:.2f}</b></span></div>
-        </div>
-        """, unsafe_allow_html=True)
-
+        # Live calculation for Item Scan
         st.markdown("**Item Scan**")
         med_names = [m["name"] for m in st.session_state.medicines]
         sel_drug = st.selectbox("Drug:", med_names)
@@ -171,17 +164,18 @@ if st.session_state.active_tab == "POS / New Sale":
 
         s7, s8 = st.columns(2)
         dis_pct = s7.number_input("Dis %:", value=0.0, format="%.2f")
-        discount_amt = (qty * rate) * (dis_pct / 100)
-        base_after_dis = (qty * rate) - discount_amt
+        base_amt = qty * rate
+        discount_amt = base_amt * (dis_pct / 100)
+        base_after_dis = base_amt - discount_amt
 
         sgst_col, cgst_col = st.columns(2)
         sgst = sgst_col.number_input("SGST:", value=2.5, format="%.2f")
         cgst = cgst_col.number_input("CGST:", value=2.5, format="%.2f")
         tax_amt = base_after_dis * ((sgst + cgst) / 100)
-        final_total = base_after_dis + tax_amt
+        line_total = base_after_dis + tax_amt
 
         s11, s12 = st.columns(2)
-        s11.text_input("Total:", value=f"{final_total:.2f}", disabled=True)
+        s11.text_input("Total:", value=f"{line_total:.2f}", disabled=True)
         s12.text_input("Stock:", value=str(med["stock"]), disabled=True)
 
         b1, b2 = st.columns(2)
@@ -189,7 +183,7 @@ if st.session_state.active_tab == "POS / New Sale":
             st.session_state.cart.append({
                 "S.No": len(st.session_state.cart) + 1,
                 "Drug Name": med["name"], "Batch": batch, "Expiry": expiry,
-                "Qty": qty, "Sales Rate": rate, "Amount": round(final_total, 2),
+                "Qty": qty, "Sales Rate": rate, "Amount": round(line_total, 2),
                 "Schedule": schedule
             })
             st.rerun()
@@ -200,7 +194,17 @@ if st.session_state.active_tab == "POS / New Sale":
     with right_col:
         display_cols = ["S.No", "Drug Name", "Batch", "Expiry", "Qty", "Sales Rate", "Amount"]
         df_cart = pd.DataFrame(st.session_state.cart)[display_cols] if st.session_state.cart else pd.DataFrame(columns=display_cols)
-        st.dataframe(df_cart, use_container_width=True, hide_index=True, height=380)
+        st.dataframe(df_cart, use_container_width=True, hide_index=True, height=340)
+
+        sub_total = sum(item["Amount"] for item in st.session_state.cart)
+        st.markdown(f"""
+        <div class="summary-bar">
+            <div style="display:flex; justify-content:space-between;"><span><b>Total Items:</b></span><span><b>{len(st.session_state.cart)}</b></span></div>
+            <div style="display:flex; justify-content:space-between;"><span><b>Sub Total:</b></span><span><b>₹{sub_total:.2f}</b></span></div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        pay_mode = st.radio("Payment Mode:", ["Cash", "UPI", "Credit"], horizontal=True)
 
         fk = st.columns(9)
         if fk[0].button("F1 New Bill"):
@@ -220,7 +224,7 @@ if st.session_state.active_tab == "POS / New Sale":
                             m["stock"] = max(0, m["stock"] - item["Qty"])
                     if item["Schedule"] in ["H", "H1"]:
                         st.session_state.h1.append({"Date": bill_date, "Bill No": st.session_state.bill_no, "Patient": cust_name or "Walk-in", "Doctor": doctor, "Drug": item["Drug Name"], "Qty": item["Qty"], "Rx": rx_no})
-                st.session_state.sales.append({"Bill No": st.session_state.bill_no, "Date": bill_date, "Customer": cust_name or "Walk-in", "Mobile": mobile, "Payment": "Cash", "Total": round(sub_total, 2)})
+                st.session_state.sales.append({"Bill No": st.session_state.bill_no, "Date": bill_date, "Customer": cust_name or "Walk-in", "Mobile": mobile, "Payment": pay_mode, "Total": round(sub_total, 2)})
                 if mobile:
                     next_refill = (datetime.now() + timedelta(days=int(refill_days))).strftime("%d/%m/%Y")
                     st.session_state.customers.append({"Name": cust_name or "Customer", "Mobile": mobile, "Last Bill": st.session_state.bill_no, "Next Refill": next_refill})
@@ -239,7 +243,7 @@ elif st.session_state.active_tab == "Wanted List":
     w_date = top_c1.text_input("Order Date:", value=datetime.now().strftime("%d-%b-%Y"))
     w_drug = top_c2.text_input("Drug Name:")
     w_supplier = top_c3.text_input("Supplier Name:", value="ALL")
-    w_prate = top_c4.number_input("P.Rate:", value=0.0, format="%.2f")
+    top_c4.number_input("P.Rate:", value=0.0, format="%.2f")
     w_qty = top_c5.number_input("Required Qty:", min_value=1, value=20)
     top_c6.write("")
     if top_c6.button("+ Add to Cart", type="primary"):
@@ -302,19 +306,18 @@ elif st.session_state.active_tab == "Wanted List":
         wa_text = urllib.parse.quote(f"Wanted Order ({w_date}):\n{order_lines}")
         b4.markdown(f"[📲 Print & Select WhatsApp](https://wa.me/?text={wa_text})")
 
-    # Bottom F1-F12 bar
     fk = st.columns(9)
-    if fk[0].button("F1 New Bill", key="w_f1"):
+    if fk[0].button("F1 New Bill"):
         st.session_state.active_tab = "POS / New Sale"
         st.rerun()
-    fk[1].button("F2 Clear Cart", key="w_f2")
-    fk[2].button("F7 Hold Bill", key="w_f7")
-    fk[3].button("F8 Resume Bill", key="w_f8")
-    fk[4].button("F10 Save Pur", key="w_f10")
-    fk[5].button("F12 Complete Bill", type="primary", key="w_f12")
-    fk[6].button("View PDF", key="w_pdf")
-    fk[7].button("F11 Reprint", key="w_f11")
-    fk[8].button("F9 Counter", key="w_f9")
+    fk[1].button("F2 Clear Cart")
+    fk[2].button("F7 Hold Bill")
+    fk[3].button("F8 Resume Bill")
+    fk[4].button("F10 Save Pur")
+    fk[5].button("F12 Complete Bill", type="primary")
+    fk[6].button("View PDF")
+    fk[7].button("F11 Reprint")
+    fk[8].button("F9 Counter")
 
 # ---------------- OTHER MODULES ----------------
 elif st.session_state.active_tab == "Returns":
