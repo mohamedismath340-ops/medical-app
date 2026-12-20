@@ -1,27 +1,27 @@
-import streamlit as st
+importstreamlit as st
 import pandas as pd
 from datetime import datetime, timedelta
 import urllib.parse
 
-# Page Config - Wide layout
+# Page Config - Wide Desktop Layout
 st.set_page_config(page_title="Medical Shop POS System", layout="wide")
 
-# Exact Zoom & Compact Desktop POS Styling
+# Compact Desktop POS Styling
 st.markdown("""
 <style>
     header[data-testid="stHeader"] { height: 0rem; visibility: hidden; }
     .block-container {
-        padding-top: 0.4rem !important;
-        padding-bottom: 0.4rem !important;
-        padding-left: 0.8rem !important;
-        padding-right: 0.8rem !important;
+        padding-top: 0.35rem !important;
+        padding-bottom: 0.35rem !important;
+        padding-left: 0.6rem !important;
+        padding-right: 0.6rem !important;
         max-width: 100% !important;
     }
     html, body, [class*="css"] { font-size: 11px !important; }
-    div[data-testid="stVerticalBlock"] > div { gap: 0.25rem !important; }
+    div[data-testid="stVerticalBlock"] > div { gap: 0.22rem !important; }
     .stButton > button {
         width: 100%;
-        padding: 0.15rem 0.2rem !important;
+        padding: 0.12rem 0.2rem !important;
         font-size: 11px !important;
         font-weight: 600 !important;
         height: 26px !important;
@@ -36,60 +36,56 @@ st.markdown("""
     label { font-size: 10px !important; margin-bottom: 0px !important; line-height: 1 !important; }
     .top-bar {
         background-color: #1f3b5c; color: white; padding: 4px 10px;
-        border-radius: 3px; font-size: 11px; margin-bottom: 3px;
+        border-radius: 3px; font-size: 11px; margin-bottom: 2px;
     }
     .alert-bar {
         background-color: #f8d7da; color: #721c24; padding: 3px 10px;
         border-radius: 3px; font-size: 11px; font-weight: bold;
-        text-align: center; margin-bottom: 5px;
+        text-align: center; margin-bottom: 4px;
     }
     .summary-bar {
         background-color: #0b2d5b; color: white; padding: 6px 10px;
-        border-radius: 3px; margin: 5px 0; font-size: 12px;
+        border-radius: 3px; margin: 4px 0; font-size: 12px;
     }
 </style>
 """, unsafe_allow_html=True)
 
-# ---------------- SESSION STATE ----------------
+# ----------------- SESSION STATE (FRESH NEW) -----------------
 if "shop" not in st.session_state:
     st.session_state.shop = {"name": "My Medical Shop", "phone": "9876543210", "gst": "33XXXXX0000X1Z5"}
 
 if "medicines" not in st.session_state:
+    # Base catalog (can be added/edited)
     st.session_state.medicines = [
-        {"name": "Paracetamol 500mg", "schedule": "General", "rack": "R1", "batch": "B101", "expiry": "12/2027", "rate": 10.50, "stock": 90},
-        {"name": "Amoxicillin 500mg", "schedule": "H", "rack": "R2", "batch": "A204", "expiry": "08/2027", "rate": 45.00, "stock": 50},
-        {"name": "Azithromycin 500mg", "schedule": "H1", "rack": "R3", "batch": "Z309", "expiry": "05/2027", "rate": 120.00, "stock": 12},
+        {"Batch ID": "1", "name": "ACILOC 150 TAB", "schedule": "General", "rack": "R1", "batch": "AB101", "expiry": "2027-12-31", "rate": 45.00, "p_rate": 32.00, "mrp": 48.00, "stock": 90, "supplier": "Meenakshi Pharma"},
+        {"Batch ID": "2", "name": "PARACETAMOL 500MG", "schedule": "General", "rack": "R1", "batch": "P204", "expiry": "2027-08-30", "rate": 10.50, "p_rate": 7.00, "mrp": 12.00, "stock": 50, "supplier": "Meenakshi Pharma"},
+        {"Batch ID": "3", "name": "AZITHROMYCIN 500MG", "schedule": "H1", "rack": "R3", "batch": "Z309", "expiry": "2027-05-31", "rate": 120.00, "p_rate": 90.00, "mrp": 130.00, "stock": 12, "supplier": "Apollo Pharma"},
     ]
 
-if "cart" not in st.session_state:
-    st.session_state.cart = []
-if "wanted_cart" not in st.session_state:
-    st.session_state.wanted_cart = []
-if "bill_no" not in st.session_state:
-    st.session_state.bill_no = 550
-if "active_tab" not in st.session_state:
-    st.session_state.active_tab = "POS / New Sale"
-if "sales" not in st.session_state:
-    st.session_state.sales = []
-if "returns" not in st.session_state:
-    st.session_state.returns = []
-if "purchases" not in st.session_state:
-    st.session_state.purchases = []
-if "h1" not in st.session_state:
-    st.session_state.h1 = []
-if "customers" not in st.session_state:
-    st.session_state.customers = []
+# FRESH EMPTY STATES for transactions
+if "cart" not in st.session_state: st.session_state.cart = []
+if "hold_cart" not in st.session_state: st.session_state.hold_cart = []
+if "wanted_cart" not in st.session_state: st.session_state.wanted_cart = []
+if "bill_no" not in st.session_state: st.session_state.bill_no = 1  # Starting fresh
+if "active_tab" not in st.session_state: st.session_state.active_tab = "POS / New Sale"
+if "sales" not in st.session_state: st.session_state.sales = []
+if "returns" not in st.session_state: st.session_state.returns = []
+if "purchases" not in st.session_state: st.session_state.purchases = []
+if "h1" not in st.session_state: st.session_state.h1 = []
+if "customers" not in st.session_state: st.session_state.customers = []
+if "daily_cash" not in st.session_state: st.session_state.daily_cash = []
 
-# ---------------- TOP STATUS & ALERT BARS ----------------
+# ---------------- TOP STATUS & LIVE ALERT BARS ----------------
 total_sales = sum(s["Total"] for s in st.session_state.sales)
 cash_sales = sum(s["Total"] for s in st.session_state.sales if s["Payment"] == "Cash")
 upi_sales = sum(s["Total"] for s in st.session_state.sales if s["Payment"] == "UPI")
 credit_sales = sum(s["Total"] for s in st.session_state.sales if s["Payment"] == "Credit")
+total_purchase = sum(p.get("Total", 0) for p in st.session_state.purchases)
 low_stock_cnt = sum(1 for m in st.session_state.medicines if m["stock"] < 20)
 
 st.markdown(f"""
 <div class="top-bar">
-    <b>Today Purchase:</b> ₹0.00 &nbsp;|&nbsp;
+    <b>Today Purchase:</b> ₹{total_purchase:.2f} &nbsp;|&nbsp;
     <b>Today Sales:</b> ₹{total_sales:.2f} &nbsp;|&nbsp;
     <b>Cash Sales:</b> ₹{cash_sales:.2f} &nbsp;|&nbsp;
     <b>Credit Sales:</b> ₹{credit_sales:.2f} &nbsp;|&nbsp;
@@ -106,7 +102,7 @@ st.markdown(f"""
 
 # ---------------- TOP 2-ROW NAVIGATION ----------------
 row1 = ["POS / New Sale", "Returns", "Purchase", "Products Master", "Stock Inventory", "Wanted List", "Reports & A/c", "H1 Register"]
-row2 = ["Daily Register", "Daily Cash", "Cust History", "AI Support", "Settings", "Expiry Alerts", "WhatsApp", "Counter/Sale"]
+row2 = ["Daily Register", "Daily Cash", "Cust History", "AI Support", "Settings", "Expiry Alerts", "WhatsApp"]
 
 cols1 = st.columns(len(row1))
 for i, tab in enumerate(row1):
@@ -120,6 +116,39 @@ for i, tab in enumerate(row2):
         st.session_state.active_tab = tab
         st.rerun()
 
+# ---------------- HELPER: BOTTOM F-KEY BAR ----------------
+def render_fkey_bar(prefix=""):
+    fk = st.columns(9)
+    if fk[0].button("F1 New Bill", key=f"{prefix}f1"):
+        st.session_state.cart = []
+        st.session_state.active_tab = "POS / New Sale"
+        st.rerun()
+    if fk[1].button("F2 Clear Cart", key=f"{prefix}f2"):
+        st.session_state.cart = []
+        st.rerun()
+    if fk[2].button("F7 Hold Bill", key=f"{prefix}f7"):
+        if st.session_state.cart:
+            st.session_state.hold_cart = list(st.session_state.cart)
+            st.session_state.cart = []
+            st.toast("Bill Held!")
+            st.rerun()
+    if fk[3].button("F8 Resume Bill", key=f"{prefix}f8"):
+        if st.session_state.hold_cart:
+            st.session_state.cart = list(st.session_state.hold_cart)
+            st.session_state.hold_cart = []
+            st.toast("Bill Resumed!")
+            st.rerun()
+    if fk[4].button("F10 Save Pur", key=f"{prefix}f10"):
+        st.session_state.active_tab = "Purchase"
+        st.rerun()
+    complete_clicked = fk[5].button("F12 Complete Bill", type="primary", key=f"{prefix}f12")
+    fk[6].button("View PDF", key=f"{prefix}pdf")
+    fk[7].button("F11 Reprint", key=f"{prefix}f11")
+    if fk[8].button("F9 Counter", key=f"{prefix}f9"):
+        st.session_state.active_tab = "Daily Cash"
+        st.rerun()
+    return complete_clicked
+
 # ---------------- 1. POS / NEW SALE ----------------
 if st.session_state.active_tab == "POS / New Sale":
     left_col, right_col = st.columns([1.15, 2.85])
@@ -127,8 +156,9 @@ if st.session_state.active_tab == "POS / New Sale":
     with left_col:
         st.markdown("**New Sale & Prescription**")
         c1, c2 = st.columns(2)
-        c1.text_input("Bill No:", value=str(st.session_state.bill_no), disabled=True)
-        bill_date = c2.text_input("Bill Date:", value=datetime.now().strftime("%d/%b/%Y"))
+        # Editable Bill No
+        bill_no_input = c1.text_input("Bill No:", value=str(st.session_state.bill_no))
+        bill_date = c2.text_input("Bill Date:", value=datetime.now().strftime("%Y-%m-%d"))
 
         c3, c4 = st.columns(2)
         mobile = c3.text_input("Mobile:")
@@ -144,7 +174,14 @@ if st.session_state.active_tab == "POS / New Sale":
 
         st.file_uploader("Attach Prescription", type=["jpg", "png", "pdf"], label_visibility="collapsed")
 
-        # Live calculation for Item Scan
+        sub_total = sum(item["Amount"] for item in st.session_state.cart)
+        st.markdown(f"""
+        <div class="summary-bar">
+            <div style="display:flex; justify-content:space-between;"><span><b>Total Items:</b></span><span><b>{len(st.session_state.cart)}</b></span></div>
+            <div style="display:flex; justify-content:space-between;"><span><b>Sub Total:</b></span><span><b>₹{sub_total:.2f}</b></span></div>
+        </div>
+        """, unsafe_allow_html=True)
+
         st.markdown("**Item Scan**")
         med_names = [m["name"] for m in st.session_state.medicines]
         sel_drug = st.selectbox("Drug:", med_names)
@@ -152,14 +189,14 @@ if st.session_state.active_tab == "POS / New Sale":
 
         s1, s2 = st.columns(2)
         schedule = s1.selectbox("Schedule H:", ["General", "H", "H1"], index=["General", "H", "H1"].index(med["schedule"]))
-        s2.text_input("Rack:", value=med.get("rack", "0"))
+        rack = s2.text_input("Rack:", value=med.get("rack", "0"))
 
         s3, s4 = st.columns(2)
         batch = s3.text_input("Batch:", value=med["batch"])
         expiry = s4.text_input("Expiry:", value=med["expiry"])
 
         s5, s6 = st.columns(2)
-        qty = s5.number_input("Qty:", min_value=1, max_value=max(1, med["stock"]), value=1)
+        qty = s5.number_input("Qty:", min_value=1, value=1)
         rate = s6.number_input("Rate:", value=float(med["rate"]), format="%.2f")
 
         s7, s8 = st.columns(2)
@@ -180,13 +217,18 @@ if st.session_state.active_tab == "POS / New Sale":
 
         b1, b2 = st.columns(2)
         if b1.button("Add Item", type="primary"):
-            st.session_state.cart.append({
-                "S.No": len(st.session_state.cart) + 1,
-                "Drug Name": med["name"], "Batch": batch, "Expiry": expiry,
-                "Qty": qty, "Sales Rate": rate, "Amount": round(line_total, 2),
-                "Schedule": schedule
-            })
-            st.rerun()
+            if med["stock"] <= 0:
+                st.warning(f"⚠️ ஸ்டாக் இல்லை (Out of Stock): {med['name']}")
+            elif qty > med["stock"]:
+                st.warning(f"⚠️ குறைந்த ஸ்டாக்! கைவசம் உள்ளது: {med['stock']}")
+            else:
+                st.session_state.cart.append({
+                    "S.No": len(st.session_state.cart) + 1,
+                    "Drug Name": med["name"], "Batch": batch, "Expiry": expiry,
+                    "Qty": qty, "Sales Rate": rate, "Amount": round(line_total, 2),
+                    "Schedule": schedule
+                })
+                st.rerun()
         if b2.button("Clear Item"):
             st.session_state.cart = []
             st.rerun()
@@ -194,53 +236,90 @@ if st.session_state.active_tab == "POS / New Sale":
     with right_col:
         display_cols = ["S.No", "Drug Name", "Batch", "Expiry", "Qty", "Sales Rate", "Amount"]
         df_cart = pd.DataFrame(st.session_state.cart)[display_cols] if st.session_state.cart else pd.DataFrame(columns=display_cols)
-        st.dataframe(df_cart, use_container_width=True, hide_index=True, height=340)
+        st.dataframe(df_cart, use_container_width=True, hide_index=True, height=390)
 
-        sub_total = sum(item["Amount"] for item in st.session_state.cart)
-        st.markdown(f"""
-        <div class="summary-bar">
-            <div style="display:flex; justify-content:space-between;"><span><b>Total Items:</b></span><span><b>{len(st.session_state.cart)}</b></span></div>
-            <div style="display:flex; justify-content:space-between;"><span><b>Sub Total:</b></span><span><b>₹{sub_total:.2f}</b></span></div>
-        </div>
-        """, unsafe_allow_html=True)
+        pay_mode = st.radio("Payment Mode (Cash / UPI / Credit):", ["Cash", "UPI", "Credit"], horizontal=True)
 
-        pay_mode = st.radio("Payment Mode:", ["Cash", "UPI", "Credit"], horizontal=True)
-
-        fk = st.columns(9)
-        if fk[0].button("F1 New Bill"):
-            st.session_state.cart = []
-            st.rerun()
-        if fk[1].button("F2 Clear Cart"):
-            st.session_state.cart = []
-            st.rerun()
-        fk[2].button("F7 Hold Bill")
-        fk[3].button("F8 Resume Bill")
-        fk[4].button("F10 Save Pur")
-        if fk[5].button("F12 Complete Bill", type="primary"):
+        if render_fkey_bar("pos_"):
             if st.session_state.cart:
                 for item in st.session_state.cart:
                     for m in st.session_state.medicines:
                         if m["name"] == item["Drug Name"]:
                             m["stock"] = max(0, m["stock"] - item["Qty"])
                     if item["Schedule"] in ["H", "H1"]:
-                        st.session_state.h1.append({"Date": bill_date, "Bill No": st.session_state.bill_no, "Patient": cust_name or "Walk-in", "Doctor": doctor, "Drug": item["Drug Name"], "Qty": item["Qty"], "Rx": rx_no})
-                st.session_state.sales.append({"Bill No": st.session_state.bill_no, "Date": bill_date, "Customer": cust_name or "Walk-in", "Mobile": mobile, "Payment": pay_mode, "Total": round(sub_total, 2)})
+                        st.session_state.h1.append({
+                            "Date": bill_date, "Bill No": bill_no_input,
+                            "Patient": cust_name or "Walk-in", "Doctor": doctor,
+                            "Drug": item["Drug Name"], "Qty": item["Qty"], "Rx": rx_no
+                        })
+                st.session_state.sales.append({
+                    "Bill No": bill_no_input, "Date": bill_date,
+                    "Customer": cust_name or "Walk-in", "Mobile": mobile,
+                    "Payment": pay_mode, "Total": round(sub_total, 2), "Status": "ACTIVE"
+                })
                 if mobile:
-                    next_refill = (datetime.now() + timedelta(days=int(refill_days))).strftime("%d/%m/%Y")
-                    st.session_state.customers.append({"Name": cust_name or "Customer", "Mobile": mobile, "Last Bill": st.session_state.bill_no, "Next Refill": next_refill})
-                st.session_state.bill_no += 1
+                    next_refill = (datetime.now() + timedelta(days=int(refill_days))).strftime("%Y-%m-%d")
+                    st.session_state.customers.append({
+                        "Name": cust_name or "Customer", "Mobile": mobile,
+                        "Last Bill": bill_no_input, "Next Refill": next_refill
+                    })
+                try:
+                    st.session_state.bill_no = int(bill_no_input) + 1
+                except ValueError:
+                    st.session_state.bill_no += 1
                 st.session_state.cart = []
+                st.success(f"Bill {bill_no_input} Completed ({pay_mode})!")
                 st.rerun()
-        fk[6].button("View PDF")
-        fk[7].button("F11 Reprint")
-        fk[8].button("F9 Counter")
 
-# ---------------- 2. WANTED LIST (SPLIT-SCREEN) ----------------
+# ---------------- 2. RETURNS ----------------
+elif st.session_state.active_tab == "Returns":
+    st.markdown("### 🔄 Sales Return & Stock Reversal Module")
+    r_c1, r_c2 = st.columns([2, 1])
+    r_bill = r_c1.text_input("Enter Bill ID to Return:")
+    r_drug = r_c1.selectbox("Select Medicine to Return:", [m["name"] for m in st.session_state.medicines])
+    r_qty = r_c2.number_input("Return Qty:", min_value=1, value=1)
+    if st.button("Process Return & Reversal Stock", type="primary"):
+        med = next(m for m in st.session_state.medicines if m["name"] == r_drug)
+        med["stock"] += r_qty
+        st.session_state.returns.append({"Bill ID": r_bill or "MANUAL", "Medicine Name": r_drug, "Qty": r_qty, "Date": datetime.now().strftime("%Y-%m-%d")})
+        st.success(f"Returned {r_qty} of {r_drug} & Stock Updated!")
+    st.dataframe(pd.DataFrame(st.session_state.returns) if st.session_state.returns else pd.DataFrame(columns=["Bill ID", "Medicine Name", "Qty", "Date"]), use_container_width=True, hide_index=True, height=280)
+    render_fkey_bar("ret_")
+
+# ---------------- 3. PURCHASE ----------------
+elif st.session_state.active_tab == "Purchase":
+    st.markdown("### 📦 Purchase Entry & Invoice Management")
+    pc1, pc2, pc3, pc4, pc5, pc6 = st.columns([2, 1.5, 1, 1, 1, 1])
+    p_dist = pc1.text_input("Distributor Name:", value="Meenakshi Pharma")
+    p_inv = pc2.text_input("Invoice No:", value="INV-001")
+    p_drug = pc3.text_input("Drug Name:")
+    p_batch = pc4.text_input("Batch:")
+    p_exp = pc5.text_input("Expiry:", value="2028-12-31")
+    p_qty = pc6.number_input("Qty:", min_value=1, value=10)
+    if st.button("Save Entire Invoice & Update Stock (F10)", type="primary"):
+        if p_drug.strip():
+            st.session_state.purchases.append({"Invoice No": p_inv, "Distributor": p_dist, "Drug Name": p_drug, "Batch": p_batch, "Qty": p_qty, "Total": 0.0})
+            st.session_state.medicines.append({"Batch ID": str(len(st.session_state.medicines)+1), "name": p_drug.upper(), "schedule": "General", "rack": "R1", "batch": p_batch, "expiry": p_exp, "rate": 10.0, "p_rate": 8.0, "mrp": 12.0, "stock": p_qty, "supplier": p_dist})
+            st.success("Purchase Invoice Saved & Stock Updated!")
+            st.rerun()
+    st.dataframe(pd.DataFrame(st.session_state.purchases) if st.session_state.purchases else pd.DataFrame(columns=["Invoice No", "Distributor", "Drug Name", "Batch", "Qty", "Total"]), use_container_width=True, hide_index=True, height=280)
+    render_fkey_bar("pur_")
+
+# ---------------- 4. STOCK INVENTORY ----------------
+elif st.session_state.active_tab in ["Products Master", "Stock Inventory"]:
+    st.markdown("### 📦 Live Stock Inventory & Batch-wise Search")
+    search_q = st.text_input("Search Stock (Drug Name / Batch ID):")
+    df_med = pd.DataFrame(st.session_state.medicines)
+    if search_q:
+        df_med = df_med[df_med["name"].str.contains(search_q, case=False) | df_med["batch"].str.contains(search_q, case=False)]
+    st.dataframe(df_med, use_container_width=True, hide_index=True, height=340)
+    render_fkey_bar("stk_")
+
+# ---------------- 5. WANTED LIST (SPLIT-SCREEN) ----------------
 elif st.session_state.active_tab == "Wanted List":
     st.markdown("**Split-Screen Wanted List (Select Low Stock on Left → Add to Cart on Right)**")
-
     top_c1, top_c2, top_c3, top_c4, top_c5, top_c6 = st.columns([1.2, 2, 1.5, 0.8, 0.8, 1])
-    w_date = top_c1.text_input("Order Date:", value=datetime.now().strftime("%d-%b-%Y"))
+    w_date = top_c1.text_input("Order Date:", value=datetime.now().strftime("%Y-%m-%d"))
     w_drug = top_c2.text_input("Drug Name:")
     w_supplier = top_c3.text_input("Supplier Name:", value="ALL")
     top_c4.number_input("P.Rate:", value=0.0, format="%.2f")
@@ -248,48 +327,27 @@ elif st.session_state.active_tab == "Wanted List":
     top_c6.write("")
     if top_c6.button("+ Add to Cart", type="primary"):
         if w_drug.strip():
-            st.session_state.wanted_cart.append({
-                "S.No": len(st.session_state.wanted_cart) + 1,
-                "Date": w_date,
-                "Drug Name": w_drug.strip(),
-                "Supplier Name": w_supplier.strip() or "ALL",
-                "Stock": 0,
-                "Req Qty": int(w_qty)
-            })
+            st.session_state.wanted_cart.append({"S.No": len(st.session_state.wanted_cart) + 1, "Date": w_date, "Drug Name": w_drug.strip(), "Supplier Name": w_supplier.strip() or "ALL", "Stock": 0, "Req Qty": int(w_qty)})
             st.rerun()
 
     left_w, right_w = st.columns([1.2, 2.8])
-
     with left_w:
         st.markdown("**Low Stock Suggestions (Stock < 20)**")
         low_items = [m for m in st.session_state.medicines if m["stock"] < 20]
         if low_items:
-            df_low = pd.DataFrame([{"Drug Name": m["name"], "Stock": m["stock"], "Min": 20} for m in low_items])
-            st.dataframe(df_low, use_container_width=True, hide_index=True, height=280)
+            st.dataframe(pd.DataFrame([{"Drug Name": m["name"], "Stock": m["stock"], "Min": 20} for m in low_items]), use_container_width=True, hide_index=True, height=280)
             if st.button("Add All Low Stock →"):
                 existing_names = {c["Drug Name"].lower() for c in st.session_state.wanted_cart}
                 for m in low_items:
                     if m["name"].lower() not in existing_names:
-                        st.session_state.wanted_cart.append({
-                            "S.No": len(st.session_state.wanted_cart) + 1,
-                            "Date": w_date,
-                            "Drug Name": m["name"],
-                            "Supplier Name": "ALL",
-                            "Stock": m["stock"],
-                            "Req Qty": 20
-                        })
+                        st.session_state.wanted_cart.append({"S.No": len(st.session_state.wanted_cart) + 1, "Date": w_date, "Drug Name": m["name"], "Supplier Name": m.get("supplier", "ALL"), "Stock": m["stock"], "Req Qty": 20})
                 st.rerun()
         else:
             st.success("All stock OK!")
-
     with right_w:
         st.markdown("**Wanted Items Cart (Ready to Order)**")
         cart_cols = ["S.No", "Date", "Drug Name", "Supplier Name", "Stock", "Req Qty"]
-        if st.session_state.wanted_cart:
-            df_wcart = pd.DataFrame(st.session_state.wanted_cart)[cart_cols]
-        else:
-            df_wcart = pd.DataFrame(columns=cart_cols)
-        st.dataframe(df_wcart, use_container_width=True, hide_index=True, height=280)
+        st.dataframe(pd.DataFrame(st.session_state.wanted_cart)[cart_cols] if st.session_state.wanted_cart else pd.DataFrame(columns=cart_cols), use_container_width=True, hide_index=True, height=280)
 
     b1, b2, b3, b4 = st.columns([1, 1, 1, 1.5])
     if b1.button("Remove Selected"):
@@ -305,85 +363,19 @@ elif st.session_state.active_tab == "Wanted List":
         order_lines = "\n".join([f"{i+1}. {x['Drug Name']} - Qty: {x['Req Qty']} ({x['Supplier Name']})" for i, x in enumerate(st.session_state.wanted_cart)])
         wa_text = urllib.parse.quote(f"Wanted Order ({w_date}):\n{order_lines}")
         b4.markdown(f"[📲 Print & Select WhatsApp](https://wa.me/?text={wa_text})")
+    render_fkey_bar("wnt_")
 
-    fk = st.columns(9)
-    if fk[0].button("F1 New Bill"):
-        st.session_state.active_tab = "POS / New Sale"
-        st.rerun()
-    fk[1].button("F2 Clear Cart")
-    fk[2].button("F7 Hold Bill")
-    fk[3].button("F8 Resume Bill")
-    fk[4].button("F10 Save Pur")
-    fk[5].button("F12 Complete Bill", type="primary")
-    fk[6].button("View PDF")
-    fk[7].button("F11 Reprint")
-    fk[8].button("F9 Counter")
+# ---------------- 6. REPORTS & A/C ----------------
+elif st.session_state.active_tab in ["Reports & A/c", "Daily Register"]:
+    st.markdown("### 📊 Financial, Expiry, Damage & Advanced Supplier Reports")
+    st.dataframe(pd.DataFrame(st.session_state.sales) if st.session_state.sales else pd.DataFrame(columns=["Bill No", "Date", "Customer", "Payment", "Total", "Status"]), use_container_width=True, hide_index=True, height=340)
+    render_fkey_bar("rep_")
 
-# ---------------- OTHER MODULES ----------------
-elif st.session_state.active_tab == "Returns":
-    st.subheader("Returns")
-    with st.form("ret"):
-        r_bill = st.text_input("Bill No")
-        r_drug = st.selectbox("Drug", [m["name"] for m in st.session_state.medicines])
-        r_qty = st.number_input("Qty", min_value=1, value=1)
-        if st.form_submit_button("Process Return"):
-            med = next(m for m in st.session_state.medicines if m["name"] == r_drug)
-            med["stock"] += r_qty
-            st.session_state.returns.append({"Bill": r_bill, "Drug": r_drug, "Qty": r_qty})
-            st.success("Return saved!")
-    if st.session_state.returns:
-        st.dataframe(pd.DataFrame(st.session_state.returns), use_container_width=True, hide_index=True)
-
-elif st.session_state.active_tab == "Purchase":
-    st.subheader("Purchase Entry")
-    with st.form("pur"):
-        p_dist = st.text_input("Distributor")
-        p_drug = st.text_input("Drug Name")
-        p_batch = st.text_input("Batch")
-        p_exp = st.text_input("Expiry (MM/YYYY)", value="12/2027")
-        p_qty = st.number_input("Qty", min_value=1, value=10)
-        p_rate = st.number_input("Sales Rate", value=10.0)
-        if st.form_submit_button("Save Purchase"):
-            st.session_state.purchases.append({"Dist": p_dist, "Drug": p_drug, "Qty": p_qty})
-            st.session_state.medicines.append({"name": p_drug, "schedule": "General", "rack": "R1", "batch": p_batch, "expiry": p_exp, "rate": p_rate, "stock": p_qty})
-            st.success("Purchase saved!")
-    if st.session_state.purchases:
-        st.dataframe(pd.DataFrame(st.session_state.purchases), use_container_width=True, hide_index=True)
-
-elif st.session_state.active_tab in ["Products Master", "Stock Inventory"]:
-    st.subheader(st.session_state.active_tab)
-    st.dataframe(pd.DataFrame(st.session_state.medicines), use_container_width=True, hide_index=True)
-
-elif st.session_state.active_tab in ["Reports & A/c", "Daily Register", "Daily Cash", "Counter/Sale"]:
-    st.subheader(st.session_state.active_tab)
-    st.dataframe(pd.DataFrame(st.session_state.sales), use_container_width=True, hide_index=True)
-
-elif st.session_state.active_tab == "H1 Register":
-    st.subheader("H1 Register")
-    st.dataframe(pd.DataFrame(st.session_state.h1), use_container_width=True, hide_index=True)
-
-elif st.session_state.active_tab == "Cust History":
-    st.subheader("Customer History")
-    st.dataframe(pd.DataFrame(st.session_state.customers), use_container_width=True, hide_index=True)
-
-elif st.session_state.active_tab == "AI Support":
-    st.subheader("AI Support")
-    q = st.text_input("Ask about stock, expiry, or sales:")
-    if q:
-        st.info(f"Bills: {len(st.session_state.sales)} | Medicines: {len(st.session_state.medicines)}")
-
-elif st.session_state.active_tab == "Settings":
-    st.subheader("Settings")
-    st.session_state.shop["name"] = st.text_input("Shop Name", value=st.session_state.shop["name"])
-    st.session_state.shop["phone"] = st.text_input("Phone", value=st.session_state.shop["phone"])
-
-elif st.session_state.active_tab == "Expiry Alerts":
-    st.subheader("Expiry Alerts")
-    st.dataframe(pd.DataFrame(st.session_state.medicines)[["name", "batch", "expiry", "stock"]], use_container_width=True, hide_index=True)
-
-elif st.session_state.active_tab == "WhatsApp":
-    st.subheader("Monthly Customer WhatsApp")
-    for c in st.session_state.customers:
-        msg = f"வணக்கம் {c['Name']}, உங்கள் மாதாந்திர மருந்துகள் மீண்டும் தேவைப்படும் நேரம் வந்துவிட்டது. - {st.session_state.shop['name']}"
-        url = f"https://wa.me/91{c['Mobile']}?text={urllib.parse.quote(msg)}"
-        st.markdown(f"- **{c['Name']}** ({c['Mobile']}) | Refill: {c['Next Refill']} → [Send WhatsApp]({url})")
+# ---------------- 7. DAILY CASH ----------------
+elif st.session_state.active_tab == "Daily Cash":
+    st.markdown("### 💰 Advanced Daily Cash Management (தினசரி வரவு-செலவு பதிவு)")
+    dc1, dc2 = st.columns(2)
+    with dc1:
+        st.markdown("**INCOME (பணம் உள்ளே வருவது)**")
+        open_cash = st.number_input("Opening Cash Balance (ஆரம்ப இருப்பு):", value=0.0, format="%.2f")
+        s
