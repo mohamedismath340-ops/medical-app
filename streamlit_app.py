@@ -88,40 +88,36 @@ if st.session_state.active_tab == "POS / New Sale":
                 st.session_state.cart = []
                 st.rerun()
 
-# 2. PURCHASE VIEW (CSV Download & Upload)
+# 2. PURCHASE VIEW (Manual Entry)
 elif st.session_state.active_tab == "Purchase View":
-    st.subheader("Purchase Entry")
+    st.subheader("Purchase Entry (Manual)")
     
-    df_template = pd.DataFrame(columns=["Drug", "Batch", "Expiry", "Rate", "Qty"])
-    csv_data = df_template.to_csv(index=False).encode("utf-8")
-
-    st.download_button(
-        label="📥 Download Template (CSV / Excel)",
-        data=csv_data,
-        file_name="purchase_template.csv",
-        mime="text/csv"
-    )
-    
-    st.divider()
-    
-    uploaded_file = st.file_uploader("Upload Purchase File (CSV)", type=["csv"])
-    if uploaded_file:
-        df_csv = pd.read_csv(uploaded_file)
-        st.table(df_csv)
-        if st.button("Add Stock to Inventory"):
-            for _, row in df_csv.iterrows():
-                found = False
-                for m in st.session_state.medicines:
-                    if m["name"] == row["Drug"]:
-                        m["stock"] += int(row["Qty"])
-                        found = True
-                        break
-                if not found:
-                    st.session_state.medicines.append({
-                        "name": row["Drug"], "batch": row["Batch"], 
-                        "expiry": str(row["Expiry"])[:10], "rate": float(row["Rate"]), "stock": int(row["Qty"])
-                    })
-            st.success("Stock updated!")
+    with st.form("manual_purchase_form", clear_on_submit=True):
+        m_name = st.text_input("Medicine Name").upper()
+        m_batch = st.text_input("Batch No").upper()
+        m_expiry = st.text_input("Expiry Date (YYYY-MM-DD)")
+        m_rate = st.number_input("Sales Rate (₹)", min_value=0.0, step=0.5, value=10.0)
+        m_qty = st.number_input("Quantity", min_value=1, step=1, value=10)
+        
+        submit_btn = st.form_submit_button("Add to Stock", type="primary")
+        if submit_btn and m_name:
+            found = False
+            for m in st.session_state.medicines:
+                if m["name"] == m_name and m["batch"] == m_batch:
+                    m["stock"] += int(m_qty)
+                    m["rate"] = float(m_rate)
+                    found = True
+                    break
+            if not found:
+                st.session_state.medicines.append({
+                    "name": m_name, 
+                    "batch": m_batch, 
+                    "expiry": m_expiry, 
+                    "rate": float(m_rate), 
+                    "stock": int(m_qty)
+                })
+            st.success(f"Stock updated for {m_name}!")
+            st.rerun()
 
 # 3. STOCK INVENTORY
 elif st.session_state.active_tab == "Stock Inventory":
