@@ -4,7 +4,7 @@ import streamlit as st
 
 st.set_page_config(layout="wide", initial_sidebar_state="collapsed")
 
-# Aggressive CSS to completely remove all blurry lines and borders
+# CSS to ensure maximum clarity and zero borders
 st.markdown("""
 <style>
     header[data-testid="stHeader"] { display: none !important; }
@@ -20,31 +20,33 @@ st.markdown("""
         border: none !important;
         outline: none !important;
         box-shadow: none !important;
-        border-bottom: none !important;
     }
     hr { display: none !important; }
     div[data-testid="stVerticalBlock"] > div { gap: 0.16rem !important; }
     .stTextInput label, .stSelectbox label, .stNumberInput label {
-        font-size: 0.72rem !important;
-        font-weight: 600 !important;
-        line-height: 1.0 !important;
-        color: #1e293b !important;
+        font-size: 0.75rem !important;
+        font-weight: 700 !important;
+        line-height: 1.1 !important;
+        color: #0f172a !important;
     }
     .stTextInput input, .stNumberInput input, .stSelectbox div[data-baseweb="select"] {
-        min-height: 1.65rem !important;
-        height: 1.65rem !important;
-        font-size: 0.78rem !important;
-        padding: 0.1rem 0.35rem !important;
+        min-height: 1.7rem !important;
+        height: 1.7rem !important;
+        font-size: 0.85rem !important;
+        padding: 0.15rem 0.4rem !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 4px !important;
+        color: #0f172a !important;
     }
-    .top-nav { background: #0e2a44; padding: 4px 8px; border-radius: 4px; margin-bottom: 6px; }
-    .top-nav .stButton button { padding: 0.15rem 0.3rem !important; min-height: 1.6rem !important; font-size: 0.75rem !important; }
-    .form-header { font-weight: bold; font-size: 0.85rem; padding-bottom: 2px; margin-bottom: 4px; color: #0f172a; }
-    .summary-box { background-color: #004494; color: white; padding: 5px 10px; border-radius: 3px; margin: 4px 0; font-weight: bold; font-size: 0.82rem; }
-    .f-bar { background: #0f172a; padding: 5px; border-radius: 4px; margin-top: 6px; }
+    .top-nav { background: #0e2a44; padding: 6px 10px; border-radius: 4px; margin-bottom: 8px; }
+    .top-nav .stButton button { padding: 0.2rem 0.5rem !important; min-height: 1.8rem !important; font-size: 0.8rem !important; font-weight: bold; }
+    .form-header { font-weight: bold; font-size: 0.9rem; padding-bottom: 4px; margin-bottom: 6px; color: #0e2a44; border-bottom: 1px solid #e2e8f0; }
+    .summary-box { background-color: #004494; color: white; padding: 8px 12px; border-radius: 4px; margin: 6px 0; font-weight: bold; font-size: 0.88rem; }
+    .f-bar { background: #0f172a; padding: 6px; border-radius: 4px; margin-top: 8px; }
     .f-btn button {
         width: 100%; border: none !important; color: white !important; font-weight: bold !important;
-        font-size: 0.72rem !important; line-height: 1.15 !important; padding: 0.35rem 0.1rem !important;
-        min-height: 2.3rem !important; border-radius: 3px !important;
+        font-size: 0.75rem !important; line-height: 1.2 !important; padding: 0.4rem 0.2rem !important;
+        min-height: 2.5rem !important; border-radius: 4px !important;
     }
     .f1 button { background-color: #1d4ed8 !important; }
     .f2 button { background-color: #b91c1c !important; }
