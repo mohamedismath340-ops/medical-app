@@ -95,7 +95,7 @@ elif st.session_state.active_tab == "Purchase View":
     
     # Excel Template Download
     buffer = io.BytesIO()
-    with pd.ExcelWriter(buffer, engine="xlsxwriter") as writer:
+    with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
         df_template = pd.DataFrame(columns=["Drug", "Batch", "Expiry", "Rate", "Qty"])
         df_template.to_excel(writer, index=False)
 
