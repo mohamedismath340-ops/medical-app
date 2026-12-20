@@ -26,6 +26,29 @@ st.markdown("""
     .stTextInput label, .stSelectbox label, .stNumberInput label, .stDateInput label {
         font-size: 0.75rem !important;
         font-weight: 700 !important;
+        if btn_import:
+            st.info("தயவுசெய்து கீழே உள்ள 'Upload Bulk CSV' பகுதி மூலம் ஃபைலைத் தேர்வு செய்யவும்.")
+            uploaded_file = st.file_uploader("Upload Purchase File", type=["csv", "xlsx"])
+            if uploaded_file:
+                if uploaded_file.name.endswith('.csv'):
+                    df_upload = pd.read_csv(uploaded_file)
+                else:
+                    df_upload = pd.read_excel(uploaded_file)
+                
+                st.table(df_upload)
+                if st.button("Confirm Bulk Import"):
+                    for _, row in df_upload.iterrows():
+                        st.session_state.medicines.append({
+                            "name": str(row["Drug Name"]).upper(),
+                            "schedule": "General",
+                            "rack": str(row.get("Rack", "0")),
+                            "batch": str(row["Batch"]),
+                            "expiry": str(row["Expiry"]),
+                            "rate": float(row["Sales Rate"]),
+                            "stock": int(row["Qty"])
+                        })
+                    st.success("எக்செல் ஸ்டாக் வெற்றிகரமாகச் சேர்க்கப்பட்டது!")
+                    st.rerun()
         line-height: 1.1 !important;
         color: #0f172a !important;
     }
