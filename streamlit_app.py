@@ -4,7 +4,7 @@ import streamlit as st
 
 st.set_page_config(layout="wide", initial_sidebar_state="collapsed")
 
-# Ultra-large and bold CSS for maximum readability
+# CSS with extra dark and bold labels
 st.markdown(
     """
 <style>
@@ -21,12 +21,12 @@ st.markdown(
     hr { display: none !important; }
     div[data-testid="stVerticalBlock"] > div { gap: 0.4rem !important; }
     
-    /* Ultra Clear Labels */
+    /* Ultra Dark & Bold Labels */
     .stTextInput label, .stSelectbox label, .stNumberInput label, .stDateInput label {
-        font-size: 1.15rem !important;
-        font-weight: 800 !important;
+        font-size: 1.2rem !important;
+        font-weight: 900 !important;
         line-height: 1.4 !important;
-        color: #0f172a !important;
+        color: #000000 !important;
         margin-bottom: 0.2rem !important;
     }
     
