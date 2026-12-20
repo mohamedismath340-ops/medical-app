@@ -317,8 +317,8 @@ if st.session_state.active_tab == "POS / New Sale":
                     st.success(f"Bill #{bill_no_input} completed via {pay_mode}!")
                     st.rerun()
             with col_conf2:
-        if st.button("❌ Cancel", use_container_width=True):
-        st.session_state.show_payment = False
+                if st.button("❌ Cancel", use_container_width=True):
+                    st.session_state.show_payment = False
                     st.rerun()
 
     # Bottom F-Key Bar
