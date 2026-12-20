@@ -1,5 +1,4 @@
-import io
-from datetime import datetime
+importfrom datetime import datetime
 import pandas as pd
 import streamlit as st
 
@@ -89,32 +88,28 @@ if st.session_state.active_tab == "POS / New Sale":
                 st.session_state.cart = []
                 st.rerun()
 
-# 2. PURCHASE VIEW (Excel Download & Upload)
+# 2. PURCHASE VIEW (CSV Download & Upload)
 elif st.session_state.active_tab == "Purchase View":
     st.subheader("Purchase Entry")
     
-    # Excel Template Download
-    buffer = io.BytesIO()
-    with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-        df_template = pd.DataFrame(columns=["Drug", "Batch", "Expiry", "Rate", "Qty"])
-        df_template.to_excel(writer, index=False)
+    df_template = pd.DataFrame(columns=["Drug", "Batch", "Expiry", "Rate", "Qty"])
+    csv_data = df_template.to_csv(index=False).encode("utf-8")
 
     st.download_button(
-        label="📥 Download Excel Template",
-        data=buffer.getvalue(),
-        file_name="purchase_template.xlsx",
-        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        label="📥 Download Template (CSV / Excel)",
+        data=csv_data,
+        file_name="purchase_template.csv",
+        mime="text/csv"
     )
     
     st.divider()
     
-    # Excel Upload
-    uploaded_file = st.file_uploader("Upload Purchase Excel", type=["xlsx"])
+    uploaded_file = st.file_uploader("Upload Purchase File (CSV)", type=["csv"])
     if uploaded_file:
-        df_excel = pd.read_excel(uploaded_file)
-        st.table(df_excel)
-        if st.button("Add Excel Stock to Inventory"):
-            for _, row in df_excel.iterrows():
+        df_csv = pd.read_csv(uploaded_file)
+        st.table(df_csv)
+        if st.button("Add Stock to Inventory"):
+            for _, row in df_csv.iterrows():
                 found = False
                 for m in st.session_state.medicines:
                     if m["name"] == row["Drug"]:
@@ -126,7 +121,7 @@ elif st.session_state.active_tab == "Purchase View":
                         "name": row["Drug"], "batch": row["Batch"], 
                         "expiry": str(row["Expiry"])[:10], "rate": float(row["Rate"]), "stock": int(row["Qty"])
                     })
-            st.success("Stock updated from Excel!")
+            st.success("Stock updated!")
 
 # 3. STOCK INVENTORY
 elif st.session_state.active_tab == "Stock Inventory":
