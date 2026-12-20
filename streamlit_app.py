@@ -80,7 +80,7 @@ if "bill_no" not in st.session_state: st.session_state.bill_no = 1
 if "purchase_id_counter" not in st.session_state: st.session_state.purchase_id_counter = 1
 if "daily_cash" not in st.session_state: st.session_state.daily_cash = {"opening": 1000.0, "expenses": 0.0}
 if "selected_pur_items" not in st.session_state: st.session_state.selected_pur_items = None
-if "show_excel_uploader" not in st.session_state: st.session_state.show_excel_uploader = False
+if "show_csv_uploader" not in st.session_state: st.session_state.show_csv_uploader = False
 
 for med in st.session_state.medicines:
     if med["stock"] < 20 and not any(w["name"] == med["name"] for w in st.session_state.wanted):
@@ -204,7 +204,7 @@ if st.session_state.active_tab == "POS / New Sale":
                     st.success(f"Bill #{bill_no_input} completed via {pay_mode}!")
                     st.rerun()
             with col_conf2:
-                if st.button("❌ Cancel", use_container_width=True):
+                if st.button("_width=True):
                     st.session_state.show_payment = False
                     st.rerun()
 
@@ -276,7 +276,7 @@ if st.session_state.active_tab == "POS / New Sale":
         st.markdown('</div>', unsafe_allow_html=True)
     st.markdown('</div>', unsafe_allow_html=True)
 
-# 2. PURCHASE VIEW (Modern Clean Marg Style)
+# 2. PURCHASE VIEW (Modern Clean Marg Style without Excel dependency)
 elif st.session_state.active_tab == "Purchase View":
     st.markdown('<div class="pur-title">Purchase Entry & Invoice Management</div>', unsafe_allow_html=True)
     today_date = datetime.now().date()
@@ -291,23 +291,19 @@ elif st.session_state.active_tab == "Purchase View":
     btn_search = f4.button("Search", use_container_width=True)
     btn_all = f5.button("All Invoices", use_container_width=True)
     btn_view = f6.button("View Details", use_container_width=True)
-    btn_import = f7.button("Import Excel", use_container_width=True)
+    btn_import = f7.button("Import CSV", use_container_width=True)
     btn_delete = f8.button("Delete", use_container_width=True)
 
     if btn_import:
-        st.session_state.show_excel_uploader = not st.session_state.show_excel_uploader
+        st.session_state.show_csv_uploader = not st.session_state.show_csv_uploader
 
-    if st.session_state.show_excel_uploader:
-        st.info("தயவுசெய்து எக்செல் அல்லது CSV பைலைத் தேர்வு செய்யவும்:")
-        uploaded_file = st.file_uploader("Upload Excel/CSV", type=["csv", "xlsx"])
+    if st.session_state.show_csv_uploader:
+        st.info("தயவுசெய்து CSV பைலைத் தேர்வு செய்யவும்:")
+        uploaded_file = st.file_uploader("Upload CSV", type=["csv"])
         if uploaded_file:
-            if uploaded_file.name.endswith('.csv'):
-                df_upload = pd.read_csv(uploaded_file)
-            else:
-                df_upload = pd.read_excel(uploaded_file)
-            
+            df_upload = pd.read_csv(uploaded_file)
             st.table(df_upload)
-            if st.button("Confirm Bulk Import", type="primary"):
+            if st.button("Confirm CSV Import", type="primary"):
                 for _, row in df_upload.iterrows():
                     st.session_state.medicines.append({
                         "name": str(row["Drug Name"]).upper(),
@@ -318,8 +314,8 @@ elif st.session_state.active_tab == "Purchase View":
                         "rate": float(row["Sales Rate"]),
                         "stock": int(row["Qty"])
                     })
-                st.success("எக்செல் ஸ்டாக் வெற்றிகரமாகச் சேர்க்கப்பட்டது!")
-                st.session_state.show_excel_uploader = False
+                st.success("CSV ஸ்டாக் வெற்றிகரமாகச் சேர்க்கப்பட்டது!")
+                st.session_state.show_csv_uploader = False
 
     # Purchase Invoices History
     st.markdown('<div class="pur-section-title">Purchase Invoices History</div>', unsafe_allow_html=True)
