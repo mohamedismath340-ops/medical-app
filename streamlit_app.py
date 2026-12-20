@@ -1,12 +1,14 @@
+import streamlit as st
+
 # Initialize medicines in session state
 if 'medicines' not in st.session_state:
-    st.session_state.medicines = {
-        "m001": {"name": "Paracetamol", "price": 10.50, "stock": 90},
-        "m002": {"name": "Amoxicillin", "price": 45.00, "stock": 50},
-        "m003": {"name": "Azithromycin", "price": 120.00, "stock": 30},
-    }
+  st.session_state.medicines = {
+      "m001": {"name": "Paracetamol", "price": 10.50, "stock": 90},
+      "m002": {"name": "Amoxicillin", "price": 45.00, "stock": 50},
+      "m003": {"name": "Azithromycin", "price": 120.00, "stock": 30},
+  }
 
-st.title("💊 மெடிக்கல் ஷாப் சிஸ்டம்
+st.title("💊 மெடிக்கல் ஷாப் சிஸ்டம்")
 
 # Sidebar navigation
 menu = st.sidebar.selectbox(
@@ -35,12 +37,15 @@ elif menu == "பில் போட":
   if code:
     selected_med = medicines[code]
     st.write(
-        f"பெயர்: *{selected_med['name']}* | விலை: ₹*{selected_med['price']}*"
-        f" | இருப்பு: *{selected_med['stock']}*"
+        f"பெயர்: **{selected_med['name']}** | விலை: ₹**{selected_med['price']}**"
+        f" | இருப்பு: **{selected_med['stock']}**"
     )
 
     qty = st.number_input(
-        "எண்ணிக்கை (Quantity)", min_value=1, max_value=selected_med["stock"], value=1
+        "எண்ணிக்கை (Quantity)",
+        min_value=1,
+        max_value=selected_med["stock"],
+        value=1,
     )
 
     if st.button("பில் போட"):
@@ -54,9 +59,7 @@ elif menu == "புதிய மருந்து சேர்க்க":
   new_code = st.text_input("புதிய மருந்து கோடு (எ.கா. m004)").strip()
   new_name = st.text_input("மருந்து பெயர்").strip()
   new_price = st.number_input("விலை (₹)", min_value=0.0, format="%.2f")
-  new_stock = st.number_input(
-      "ஸ்டாக் எண்ணிக்கை", min_value=0, step=1
-  )
+  new_stock = st.number_input("ஸ்டாக் எண்ணிக்கை", min_value=0, step=1)
 
   if st.button("மருந்தைச் சேர்க்க"):
     if new_code in medicines:
