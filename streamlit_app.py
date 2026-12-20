@@ -1,11 +1,11 @@
+from datetime import datetime
 import pandas as pd
 import streamlit as st
 
 st.set_page_config(layout="wide", initial_sidebar_state="collapsed")
 
-# CSS to remove column borders and tighten layout
-st.markdown(
-    """
+# Compact CSS with no borders
+st.markdown("""
 <style>
     header[data-testid="stHeader"] { display: none; }
     footer { display: none; }
@@ -16,10 +16,7 @@ st.markdown(
         padding-right: 0.6rem !important;
         max-width: 100%;
     }
-    div[data-testid="column"] {
-        border: none !important;
-        box-shadow: none !important;
-    }
+    div[data-testid="column"] { border: none !important; box-shadow: none !important; }
     div[data-testid="stVerticalBlock"] > div { gap: 0.16rem !important; }
     .stTextInput label, .stSelectbox label, .stNumberInput label {
         font-size: 0.72rem !important;
@@ -53,9 +50,7 @@ st.markdown(
     .f11 button { background-color: #475569 !important; }
     .f9 button { background-color: #334155 !important; }
 </style>
-""",
-    unsafe_allow_html=True,
-)
+""", unsafe_allow_html=True)
 
 # State initialization
 if "medicines" not in st.session_state:
@@ -189,6 +184,7 @@ if st.session_state.active_tab == "POS / New Sale":
                         "Total": sub_total,
                     })
                     
+                    # Auto increment invoice number
                     st.session_state.bill_no += 1
                     st.session_state.cart = []
                     st.session_state.show_payment = False
