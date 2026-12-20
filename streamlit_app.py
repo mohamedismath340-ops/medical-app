@@ -4,25 +4,25 @@ import streamlit as st
 
 st.set_page_config(layout="wide", initial_sidebar_state="collapsed")
 
-# CSS to remove column borders and dividers completely
+# Aggressive CSS to completely remove all blurry lines and borders
 st.markdown("""
 <style>
-    header[data-testid="stHeader"] { display: none; }
-    footer { display: none; }
+    header[data-testid="stHeader"] { display: none !important; }
+    footer { display: none !important; }
     .block-container {
         padding-top: 0.35rem !important;
         padding-bottom: 0.2rem !important;
         padding-left: 0.6rem !important;
         padding-right: 0.6rem !important;
-        max-width: 100%;
+        max-width: 100% !important;
     }
-    div[data-testid="column"] {
+    div, section, main, [data-testid="column"], [data-testid="stVerticalBlock"], hr {
         border: none !important;
+        outline: none !important;
         box-shadow: none !important;
+        border-bottom: none !important;
     }
-    hr {
-        display: none !important;
-    }
+    hr { display: none !important; }
     div[data-testid="stVerticalBlock"] > div { gap: 0.16rem !important; }
     .stTextInput label, .stSelectbox label, .stNumberInput label {
         font-size: 0.72rem !important;
@@ -38,7 +38,7 @@ st.markdown("""
     }
     .top-nav { background: #0e2a44; padding: 4px 8px; border-radius: 4px; margin-bottom: 6px; }
     .top-nav .stButton button { padding: 0.15rem 0.3rem !important; min-height: 1.6rem !important; font-size: 0.75rem !important; }
-    .form-header { font-weight: bold; font-size: 0.85rem; border-bottom: 1px solid #94a3b8; padding-bottom: 2px; margin-bottom: 4px; color: #0f172a; }
+    .form-header { font-weight: bold; font-size: 0.85rem; padding-bottom: 2px; margin-bottom: 4px; color: #0f172a; }
     .summary-box { background-color: #004494; color: white; padding: 5px 10px; border-radius: 3px; margin: 4px 0; font-weight: bold; font-size: 0.82rem; }
     .f-bar { background: #0f172a; padding: 5px; border-radius: 4px; margin-top: 6px; }
     .f-btn button {
@@ -190,7 +190,6 @@ if st.session_state.active_tab == "POS / New Sale":
                         "Total": sub_total,
                     })
                     
-                    # Auto increment invoice number
                     st.session_state.bill_no += 1
                     st.session_state.cart = []
                     st.session_state.show_payment = False
