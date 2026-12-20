@@ -4,7 +4,7 @@ import streamlit as st
 
 st.set_page_config(layout="wide", initial_sidebar_state="collapsed")
 
-# Compact CSS with no borders
+# CSS to remove column borders and dividers completely
 st.markdown("""
 <style>
     header[data-testid="stHeader"] { display: none; }
@@ -16,7 +16,13 @@ st.markdown("""
         padding-right: 0.6rem !important;
         max-width: 100%;
     }
-    div[data-testid="column"] { border: none !important; box-shadow: none !important; }
+    div[data-testid="column"] {
+        border: none !important;
+        box-shadow: none !important;
+    }
+    hr {
+        display: none !important;
+    }
     div[data-testid="stVerticalBlock"] > div { gap: 0.16rem !important; }
     .stTextInput label, .stSelectbox label, .stNumberInput label {
         font-size: 0.72rem !important;
