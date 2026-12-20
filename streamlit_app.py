@@ -1,4 +1,4 @@
-importstreamlit as st
+import streamlit as st
 import pandas as pd
 from datetime import datetime, timedelta
 import urllib.parse
@@ -50,23 +50,21 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# ----------------- SESSION STATE (FRESH NEW) -----------------
+# ----------------- SESSION STATE -----------------
 if "shop" not in st.session_state:
     st.session_state.shop = {"name": "My Medical Shop", "phone": "9876543210", "gst": "33XXXXX0000X1Z5"}
 
 if "medicines" not in st.session_state:
-    # Base catalog (can be added/edited)
     st.session_state.medicines = [
         {"Batch ID": "1", "name": "ACILOC 150 TAB", "schedule": "General", "rack": "R1", "batch": "AB101", "expiry": "2027-12-31", "rate": 45.00, "p_rate": 32.00, "mrp": 48.00, "stock": 90, "supplier": "Meenakshi Pharma"},
         {"Batch ID": "2", "name": "PARACETAMOL 500MG", "schedule": "General", "rack": "R1", "batch": "P204", "expiry": "2027-08-30", "rate": 10.50, "p_rate": 7.00, "mrp": 12.00, "stock": 50, "supplier": "Meenakshi Pharma"},
         {"Batch ID": "3", "name": "AZITHROMYCIN 500MG", "schedule": "H1", "rack": "R3", "batch": "Z309", "expiry": "2027-05-31", "rate": 120.00, "p_rate": 90.00, "mrp": 130.00, "stock": 12, "supplier": "Apollo Pharma"},
     ]
 
-# FRESH EMPTY STATES for transactions
 if "cart" not in st.session_state: st.session_state.cart = []
 if "hold_cart" not in st.session_state: st.session_state.hold_cart = []
 if "wanted_cart" not in st.session_state: st.session_state.wanted_cart = []
-if "bill_no" not in st.session_state: st.session_state.bill_no = 1  # Starting fresh
+if "bill_no" not in st.session_state: st.session_state.bill_no = 550
 if "active_tab" not in st.session_state: st.session_state.active_tab = "POS / New Sale"
 if "sales" not in st.session_state: st.session_state.sales = []
 if "returns" not in st.session_state: st.session_state.returns = []
@@ -156,7 +154,6 @@ if st.session_state.active_tab == "POS / New Sale":
     with left_col:
         st.markdown("**New Sale & Prescription**")
         c1, c2 = st.columns(2)
-        # Editable Bill No
         bill_no_input = c1.text_input("Bill No:", value=str(st.session_state.bill_no))
         bill_date = c2.text_input("Bill Date:", value=datetime.now().strftime("%Y-%m-%d"))
 
@@ -378,4 +375,64 @@ elif st.session_state.active_tab == "Daily Cash":
     with dc1:
         st.markdown("**INCOME (பணம் உள்ளே வருவது)**")
         open_cash = st.number_input("Opening Cash Balance (ஆரம்ப இருப்பு):", value=0.0, format="%.2f")
-        s
+        st.text_input("Today Cash Sales (இன்றைய ரொக்க விற்பனை):", value=f"{cash_sales:.2f}", disabled=True)
+        bank_wd = st.number_input("Bank Withdrawal (வங்கியிலிருந்து எடுத்தது):", value=0.0, format="%.2f")
+        other_inc = st.number_input("Other Income (இதர வருமானம்):", value=0.0, format="%.2f")
+    with dc2:
+        st.markdown("**EXPENSE (பணம் வெளியே செல்வது)**")
+        dist_pay = st.number_input("Distributor Payment (சரக்குக்கு கொடுத்தது):", value=0.0, format="%.2f")
+        cust_ret = st.number_input("Customer Returns (வாடிக்கையாளர் திரும்ப கொடுத்தது):", value=0.0, format="%.2f")
+        staff_sal = st.number_input("Staff Salary (சம்பளம்):", value=0.0, format="%.2f")
+        other_exp = st.number_input("Other Expenses (மற்ற செலவுகள்):", value=0.0, format="%.2f")
+
+    total_inc = open_cash + cash_sales + bank_wd + other_inc
+    total_exp = dist_pay + cust_ret + staff_sal + other_exp
+    closing_bal = total_inc - total_exp
+    st.success(f"**Closing Balance (இறுதி இருப்பு): ₹{closing_bal:.2f}**")
+    if st.button("Save / Update Record", type="primary"):
+        st.session_state.daily_cash.append({"Date": datetime.now().strftime("%Y-%m-%d"), "Opening": open_cash, "Cash Sales": cash_sales, "Total Expense": total_exp, "Closing": closing_bal})
+        st.success("Daily Cash Record Saved!")
+    if st.session_state.daily_cash:
+        st.dataframe(pd.DataFrame(st.session_state.daily_cash), use_container_width=True, hide_index=True)
+    render_fkey_bar("csh_")
+
+# ---------------- 8. AI SUPPORT ----------------
+elif st.session_state.active_tab == "AI Support":
+    st.markdown("### 🤖 AI Invoice Scanner & Live Inventory Preview")
+    st.file_uploader("Upload Invoice (Image / PDF)", type=["jpg", "png", "pdf"])
+    st.info("பில் போட்டோவை அப்லோடு செய்ததும் மருந்து விவரங்கள் கீழே பிரித்துக் காட்டப்படும்.")
+    st.dataframe(pd.DataFrame(columns=["Item Name", "Batch", "Expiry", "Qty", "P.Rate", "MRP", "Sales Rate", "Type (H1)"]), use_container_width=True, hide_index=True)
+    render_fkey_bar("ai_")
+
+# ---------------- 9. EXPIRY ALERTS ----------------
+elif st.session_state.active_tab == "Expiry Alerts":
+    st.markdown("### 🚨 Expiry & Near-Expiry Analytics Dashboard")
+    df_exp = pd.DataFrame(st.session_state.medicines)[["name", "batch", "expiry", "stock", "supplier"]]
+    st.dataframe(df_exp, use_container_width=True, hide_index=True, height=320)
+    render_fkey_bar("exp_")
+
+# ---------------- 10. H1 REGISTER ----------------
+elif st.session_state.active_tab == "H1 Register":
+    st.markdown("### 📋 Schedule H & H1 Drug Register (Date Range & Landscape Print)")
+    st.dataframe(pd.DataFrame(st.session_state.h1) if st.session_state.h1 else pd.DataFrame(columns=["Date", "Bill No", "Patient", "Doctor", "Drug", "Qty", "Rx"]), use_container_width=True, hide_index=True, height=340)
+    render_fkey_bar("h1_")
+
+# ---------------- 11. CUST HISTORY / SETTINGS / WHATSAPP ----------------
+elif st.session_state.active_tab == "Cust History":
+    st.markdown("### Customer History")
+    st.dataframe(pd.DataFrame(st.session_state.customers), use_container_width=True, hide_index=True)
+    render_fkey_bar("cust_")
+
+elif st.session_state.active_tab == "Settings":
+    st.markdown("### Settings")
+    st.session_state.shop["name"] = st.text_input("Shop Name", value=st.session_state.shop["name"])
+    st.session_state.shop["phone"] = st.text_input("Phone", value=st.session_state.shop["phone"])
+    render_fkey_bar("set_")
+
+elif st.session_state.active_tab == "WhatsApp":
+    st.markdown("### Monthly Customer WhatsApp")
+    for c in st.session_state.customers:
+        msg = f"வணக்கம் {c['Name']}, உங்கள் மாதாந்திர மருந்துகள் மீண்டும் தேவைப்படும் நேரம் வந்துவிட்டது. - {st.session_state.shop['name']}"
+        url = f"https://wa.me/91{c['Mobile']}?text={urllib.parse.quote(msg)}"
+        st.markdown(f"- **{c['Name']}** ({c['Mobile']}) | Refill: {c['Next Refill']} → [Send WhatsApp]({url})")
+    render_fkey_bar("wa_")
