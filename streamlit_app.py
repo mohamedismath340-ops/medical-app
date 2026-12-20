@@ -2,19 +2,19 @@ from datetime import datetime
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(layout='wide', initial_sidebar_state='collapsed')
+st.set_page_config(layout="wide", initial_sidebar_state="collapsed")
 
-# CSS to ensure maximum clarity and zero blurry borders
-st.markdown("""
+# CSS to ensure medium-sized container and zero blurry borders
+st.markdown(
+    """
 <style>
     header[data-testid="stHeader"] { display: none !important; }
     footer { display: none !important; }
     .block-container {
         padding-top: 0.35rem !important;
         padding-bottom: 0.2rem !important;
-        padding-left: 0.6rem !important;
-        padding-right: 0.6rem !important;
-        max-width: 100% !important;
+        max-width: 1200px !important;
+        margin: 0 auto !important;
     }
     div, section, main, [data-testid="column"], [data-testid="stVerticalBlock"], hr {
         border: none !important;
@@ -60,38 +60,84 @@ st.markdown("""
     .f11 button { background-color: #475569 !important; }
     .f9 button { background-color: #334155 !important; }
 </style>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 # State initialization
 if "medicines" not in st.session_state:
     st.session_state.medicines = [
-        {"name": "PARACETAMOL 500MG", "schedule": "General", "rack": "R1", "batch": "P101", "expiry": "2027-12-31", "rate": 10.0, "stock": 50},
-        {"name": "AMOXICILLIN 500MG", "schedule": "H", "rack": "R2", "batch": "A101", "expiry": "2027-06-30", "rate": 25.0, "stock": 10},
+        {
+            "name": "PARACETAMOL 500MG",
+            "schedule": "General",
+            "rack": "R1",
+            "batch": "P101",
+            "expiry": "2027-12-31",
+            "rate": 10.0,
+            "stock": 50,
+        },
+        {
+            "name": "AMOXICILLIN 500MG",
+            "schedule": "H",
+            "rack": "R2",
+            "batch": "A101",
+            "expiry": "2027-06-30",
+            "rate": 25.0,
+            "stock": 10,
+        },
     ]
-if "cart" not in st.session_state: st.session_state.cart = []
-if "hold_cart" not in st.session_state: st.session_state.hold_cart = []
-if "sales" not in st.session_state: st.session_state.sales = []
-if "purchases" not in st.session_state: st.session_state.purchases = []
-if "purchase_cart" not in st.session_state: st.session_state.purchase_cart = []
-if "wanted" not in st.session_state: st.session_state.wanted = []
-if "active_tab" not in st.session_state: st.session_state.active_tab = "POS / New Sale"
-if "show_payment" not in st.session_state: st.session_state.show_payment = False
-if "bill_no" not in st.session_state: st.session_state.bill_no = 1
-if "purchase_id_counter" not in st.session_state: st.session_state.purchase_id_counter = 1
-if "daily_cash" not in st.session_state: st.session_state.daily_cash = {"opening": 1000.0, "expenses": 0.0}
-if "selected_pur_items" not in st.session_state: st.session_state.selected_pur_items = None
-if "show_csv_uploader" not in st.session_state: st.session_state.show_csv_uploader = False
+if "cart" not in st.session_state:
+    st.session_state.cart = []
+if "hold_cart" not in st.session_state:
+    st.session_state.hold_cart = []
+if "sales" not in st.session_state:
+    st.session_state.sales = []
+if "purchases" not in st.session_state:
+    st.session_state.purchases = []
+if "purchase_cart" not in st.session_state:
+    st.session_state.purchase_cart = []
+if "wanted" not in st.session_state:
+    st.session_state.wanted = []
+if "active_tab" not in st.session_state:
+    st.session_state.active_tab = "POS / New Sale"
+if "show_payment" not in st.session_state:
+    st.session_state.show_payment = False
+if "bill_no" not in st.session_state:
+    st.session_state.bill_no = 1
+if "purchase_id_counter" not in st.session_state:
+    st.session_state.purchase_id_counter = 1
+if "daily_cash" not in st.session_state:
+    st.session_state.daily_cash = {"opening": 1000.0, "expenses": 0.0}
+if "selected_pur_items" not in st.session_state:
+    st.session_state.selected_pur_items = None
+if "show_csv_uploader" not in st.session_state:
+    st.session_state.show_csv_uploader = False
 
 for med in st.session_state.medicines:
-    if med["stock"] < 20 and not any(w["name"] == med["name"] for w in st.session_state.wanted):
+    if med["stock"] < 20 and not any(
+        w["name"] == med["name"] for w in st.session_state.wanted
+    ):
         st.session_state.wanted.append(med.copy())
 
 # Top Navigation Bar
 st.markdown('<div class="top-nav">', unsafe_allow_html=True)
 nav_cols = st.columns(6)
-tabs = ["POS / New Sale", "Purchase View", "Stock Inventory", "Wanted List", "Daily Cash", "Expiry Alerts"]
+tabs = [
+    "POS / New Sale",
+    "Purchase View",
+    "Stock Inventory",
+    "Wanted List",
+    "Daily Cash",
+    "Expiry Alerts",
+]
 for i, tab_name in enumerate(tabs):
-    if nav_cols[i].button(tab_name, use_container_width=True, type="primary" if st.session_state.active_tab == tab_name else "secondary"):
+    if nav_cols[i].button(
+        tab_name,
+        use_container_width=True,
+        type="primary"
+        if st.session_state.active_tab == tab_name
+        else "secondary",
+    ):
         st.session_state.active_tab = tab_name
         st.rerun()
 st.markdown("</div>", unsafe_allow_html=True)
@@ -101,10 +147,17 @@ if st.session_state.active_tab == "POS / New Sale":
     left_col, right_col = st.columns([1.15, 2.85])
 
     with left_col:
-        st.markdown('<div class="form-header">New Sale & Prescription</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="form-header">New Sale & Prescription</div>',
+            unsafe_allow_html=True,
+        )
         c1, c2 = st.columns(2)
-        bill_no_input = c1.text_input("Bill No:", value=str(st.session_state.bill_no))
-        bill_date = c2.text_input("Bill Date:", value=datetime.now().strftime("%Y-%m-%d"))
+        bill_no_input = c1.text_input(
+            "Bill No:", value=str(st.session_state.bill_no)
+        )
+        bill_date = c2.text_input(
+            "Bill Date:", value=datetime.now().strftime("%Y-%m-%d")
+        )
 
         m1, m2 = st.columns(2)
         mobile = m1.text_input("Mobile:", value="")
@@ -134,7 +187,9 @@ if st.session_state.active_tab == "POS / New Sale":
         st.markdown('<div class="form-header">Item Scan</div>', unsafe_allow_html=True)
         med_names = [m["name"] for m in st.session_state.medicines]
         sel_drug = st.selectbox("Drug:", med_names)
-        med = next((m for m in st.session_state.medicines if m["name"] == sel_drug), None)
+        med = next(
+            (m for m in st.session_state.medicines if m["name"] == sel_drug), None
+        )
 
         s1, s2 = st.columns(2)
         schedule = s1.selectbox("Schedule H:", ["General", "H", "H1"])
@@ -146,7 +201,9 @@ if st.session_state.active_tab == "POS / New Sale":
 
         s5, s6 = st.columns(2)
         qty = s5.number_input("Qty:", min_value=1, value=1)
-        rate = s6.number_input("Rate:", value=float(med["rate"]) if med else 0.0, format="%.2f")
+        rate = s6.number_input(
+            "Rate:", value=float(med["rate"]) if med else 0.0, format="%.2f"
+        )
 
         s7, s8 = st.columns(2)
         dis_pct = s7.number_input("Dis %:", value=0.0, format="%.2f")
@@ -160,28 +217,44 @@ if st.session_state.active_tab == "POS / New Sale":
 
         if st.button("➕ Add Item to Bill", type="primary", use_container_width=True):
             if med and med["stock"] >= qty:
-                st.session_state.cart.append({
-                    "S.No": len(st.session_state.cart) + 1,
-                    "Drug Name": med["name"],
-                    "Batch": batch,
-                    "Expiry": expiry,
-                    "Qty": qty,
-                    "Sales Rate": rate,
-                    "Amount": line_total,
-                })
+                st.session_state.cart.append(
+                    {
+                        "S.No": len(st.session_state.cart) + 1,
+                        "Drug Name": med["name"],
+                        "Batch": batch,
+                        "Expiry": expiry,
+                        "Qty": qty,
+                        "Sales Rate": rate,
+                        "Amount": line_total,
+                    }
+                )
                 st.rerun()
             else:
                 st.error("Insufficient stock!")
 
     with right_col:
-        display_cols = ["S.No", "Drug Name", "Batch", "Expiry", "Qty", "Sales Rate", "Amount"]
-        df_cart = pd.DataFrame(st.session_state.cart)[display_cols] if st.session_state.cart else pd.DataFrame(columns=display_cols)
+        display_cols = [
+            "S.No",
+            "Drug Name",
+            "Batch",
+            "Expiry",
+            "Qty",
+            "Sales Rate",
+            "Amount",
+        ]
+        df_cart = (
+            pd.DataFrame(st.session_state.cart)[display_cols]
+            if st.session_state.cart
+            else pd.DataFrame(columns=display_cols)
+        )
 
         st.dataframe(df_cart, use_container_width=True, hide_index=True, height=410)
 
         if st.session_state.show_payment:
             st.info("**Complete Bill - Select Payment Mode**")
-            pay_mode = st.radio("Payment Mode:", ["Cash", "UPI", "Credit"], horizontal=True)
+            pay_mode = st.radio(
+                "Payment Mode:", ["Cash", "UPI", "Credit"], horizontal=True
+            )
             col_conf1, col_conf2 = st.columns(2)
             with col_conf1:
                 if st.button("✅ Confirm Bill", type="primary", use_container_width=True):
@@ -189,15 +262,18 @@ if st.session_state.active_tab == "POS / New Sale":
                         for m in st.session_state.medicines:
                             if m["name"] == item["Drug Name"]:
                                 m["stock"] = max(0, m["stock"] - item["Qty"])
-                    
-                    st.session_state.sales.append({
-                        "Bill No": bill_no_input or str(st.session_state.bill_no),
-                        "Date": bill_date,
-                        "Customer": cust_name or "Walk-in",
-                        "Payment": pay_mode,
-                        "Total": sub_total,
-                    })
-                    
+
+                    st.session_state.sales.append(
+                        {
+                            "Bill No": bill_no_input
+                            or str(st.session_state.bill_no),
+                            "Date": bill_date,
+                            "Customer": cust_name or "Walk-in",
+                            "Payment": pay_mode,
+                            "Total": sub_total,
+                        }
+                    )
+
                     st.session_state.bill_no += 1
                     st.session_state.cart = []
                     st.session_state.show_payment = False
@@ -217,13 +293,13 @@ if st.session_state.active_tab == "POS / New Sale":
             st.session_state.cart = []
             st.session_state.show_payment = False
             st.rerun()
-        st.markdown('</div>', unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
     with b2:
         st.markdown('<div class="f-btn f2">', unsafe_allow_html=True)
         if st.button("F2\nClear Cart"):
             st.session_state.cart = []
             st.rerun()
-        st.markdown('</div>', unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
     with b3:
         st.markdown('<div class="f-btn f7">', unsafe_allow_html=True)
         if st.button("F7\nHold Bill"):
@@ -232,7 +308,7 @@ if st.session_state.active_tab == "POS / New Sale":
                 st.session_state.cart = []
                 st.toast("Bill held!")
                 st.rerun()
-        st.markdown('</div>', unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
     with b4:
         st.markdown('<div class="f-btn f8">', unsafe_allow_html=True)
         if st.button("F8\nResume Bill"):
@@ -240,13 +316,13 @@ if st.session_state.active_tab == "POS / New Sale":
                 st.session_state.cart = st.session_state.hold_cart.copy()
                 st.session_state.hold_cart = []
                 st.rerun()
-        st.markdown('</div>', unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
     with b5:
         st.markdown('<div class="f-btn f10">', unsafe_allow_html=True)
         if st.button("F10\nSave Pur"):
             st.session_state.active_tab = "Purchase View"
             st.rerun()
-        st.markdown('</div>', unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
     with b6:
         st.markdown('<div class="f-btn f12">', unsafe_allow_html=True)
         if st.button("F12\nComplete Bill"):
@@ -255,38 +331,45 @@ if st.session_state.active_tab == "POS / New Sale":
                 st.rerun()
             else:
                 st.warning("Cart is empty!")
-        st.markdown('</div>', unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
     with b7:
         st.markdown('<div class="f-btn pdf">', unsafe_allow_html=True)
-        if st.button("View PDF"): st.toast("PDF preview ready!")
-        st.markdown('</div>', unsafe_allow_html=True)
+        if st.button("View PDF"):
+            st.toast("PDF preview ready!")
+        st.markdown("</div>", unsafe_allow_html=True)
     with b8:
         st.markdown('<div class="f-btn f11">', unsafe_allow_html=True)
         if st.button("F11\nReprint"):
             if st.session_state.sales:
                 last = st.session_state.sales[-1]
                 st.toast(f"Reprinting Bill #{last['Bill No']}")
-            else: st.toast("No bills to reprint.")
-        st.markdown('</div>', unsafe_allow_html=True)
+            else:
+                st.toast("No bills to reprint.")
+        st.markdown("</div>", unsafe_allow_html=True)
     with b9:
         st.markdown('<div class="f-btn f9">', unsafe_allow_html=True)
         if st.button("F9\nCounter"):
             st.session_state.active_tab = "Daily Cash"
             st.rerun()
-        st.markdown('</div>', unsafe_allow_html=True)
-    st.markdown('</div>', unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+    st.markdown("</div>", unsafe_allow_html=True)
 
 # 2. PURCHASE VIEW (Modern Clean Marg Style without Excel dependency)
 elif st.session_state.active_tab == "Purchase View":
-    st.markdown('<div class="pur-title">Purchase Entry & Invoice Management</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="pur-title">Purchase Entry & Invoice Management</div>',
+        unsafe_allow_html=True,
+    )
     today_date = datetime.now().date()
 
     # Top Filter & Action Bar
-    f1, f2, f3, f4, f5, f6, f7, f8 = st.columns([1.2, 1.2, 1.4, 0.9, 1.0, 1.0, 1.0, 0.8])
+    f1, f2, f3, f4, f5, f6, f7, f8 = st.columns(
+        [1.2, 1.2, 1.4, 0.9, 1.0, 1.0, 1.0, 0.8]
+    )
     from_date = f1.date_input("From:", value=today_date)
     to_date = f2.date_input("To:", value=today_date)
     search_inv = f3.text_input("Invoice No:", value="", placeholder="Search Invoice")
-    
+
     st.write("")
     btn_search = f4.button("Search", use_container_width=True)
     btn_all = f5.button("All Invoices", use_container_width=True)
@@ -305,35 +388,61 @@ elif st.session_state.active_tab == "Purchase View":
             st.table(df_upload)
             if st.button("Confirm CSV Import", type="primary"):
                 for _, row in df_upload.iterrows():
-                    st.session_state.medicines.append({
-                        "name": str(row["Drug Name"]).upper(),
-                        "schedule": "General",
-                        "rack": str(row.get("Rack", "0")),
-                        "batch": str(row["Batch"]),
-                        "expiry": str(row["Expiry"]),
-                        "rate": float(row["Sales Rate"]),
-                        "stock": int(row["Qty"])
-                    })
+                    st.session_state.medicines.append(
+                        {
+                            "name": str(row["Drug Name"]).upper(),
+                            "schedule": "General",
+                            "rack": str(row.get("Rack", "0")),
+                            "batch": str(row["Batch"]),
+                            "expiry": str(row["Expiry"]),
+                            "rate": float(row["Sales Rate"]),
+                            "stock": int(row["Qty"]),
+                        }
+                    )
                 st.success("CSV ஸ்டாக் வெற்றிகரமாகச் சேர்க்கப்பட்டது!")
                 st.session_state.show_csv_uploader = False
 
     # Purchase Invoices History
-    st.markdown('<div class="pur-section-title">Purchase Invoices History</div>', unsafe_allow_html=True)
-    hist_cols = ["Purchase ID", "Invoice No", "Purchase Date", "Wholesaler Name", "Total Value"]
-    
+    st.markdown(
+        '<div class="pur-section-title">Purchase Invoices History</div>',
+        unsafe_allow_html=True,
+    )
+    hist_cols = [
+        "Purchase ID",
+        "Invoice No",
+        "Purchase Date",
+        "Wholesaler Name",
+        "Total Value",
+    ]
+
     filtered_purchases = st.session_state.purchases
     if btn_search and search_inv.strip():
-        filtered_purchases = [p for p in st.session_state.purchases if search_inv.strip().lower() in str(p["Invoice No"]).lower()]
+        filtered_purchases = [
+            p
+            for p in st.session_state.purchases
+            if search_inv.strip().lower() in str(p["Invoice No"]).lower()
+        ]
     elif btn_all:
         filtered_purchases = st.session_state.purchases
 
     if btn_delete and search_inv.strip():
-        st.session_state.purchases = [p for p in st.session_state.purchases if str(p["Invoice No"]).lower() != search_inv.strip().lower()]
+        st.session_state.purchases = [
+            p
+            for p in st.session_state.purchases
+            if str(p["Invoice No"]).lower() != search_inv.strip().lower()
+        ]
         st.warning(f"Deleted invoice: {search_inv}")
         st.rerun()
 
     if btn_view and search_inv.strip():
-        match = next((p for p in st.session_state.purchases if str(p["Invoice No"]).lower() == search_inv.strip().lower()), None)
+        match = next(
+            (
+                p
+                for p in st.session_state.purchases
+                if str(p["Invoice No"]).lower() == search_inv.strip().lower()
+            ),
+            None,
+        )
         if match and "Items" in match:
             st.session_state.selected_pur_items = match["Items"]
         else:
@@ -347,34 +456,64 @@ elif st.session_state.active_tab == "Purchase View":
     st.dataframe(df_hist, use_container_width=True, hide_index=True, height=190)
 
     if st.session_state.selected_pur_items:
-        st.markdown('<div class="pur-section-title">Selected Invoice Items</div>', unsafe_allow_html=True)
-        st.dataframe(pd.DataFrame(st.session_state.selected_pur_items), use_container_width=True, hide_index=True)
+        st.markdown(
+            '<div class="pur-section-title">Selected Invoice Items</div>',
+            unsafe_allow_html=True,
+        )
+        st.dataframe(
+            pd.DataFrame(st.session_state.selected_pur_items),
+            use_container_width=True,
+            hide_index=True,
+        )
 
-    # Multi-Item Purchase Entry
-    st.markdown('<div class="pur-section-title">Multi-Item Purchase Entry</div>', unsafe_allow_html=True)
-    h1, h2, h3, h4 = st.columns([2, 1.5, 1.2, 1.5])
-    wholesaler = h1.text_input("Wholesaler Name:", value="", placeholder="Enter Wholesaler")
-    inv_no_input = h2.text_input("Invoice No:", value="", placeholder="Enter Invoice No")
-    pur_date = h3.date_input("Date:", value=today_date)
-    calc_total = sum(item["Qty"] * item["P.Rate"] for item in st.session_state.purchase_cart)
-    inv_total = h4.number_input("Invoice Total (₹):", min_value=0.0, value=float(calc_total), format="%.2f")
+    # Multi-Item Purchase Entry using st.form for Enter Key support
+    st.markdown(
+        '<div class="pur-section-title">Multi-Item Purchase Entry</div>',
+        unsafe_allow_html=True,
+    )
 
-    # Item Entry Row
-    e1, e2, e3, e4, e5, e6, e7, e8, e9 = st.columns([2.2, 1.2, 1.1, 0.8, 1.0, 1.0, 0.7, 0.8, 1.2])
-    p_drug = e1.text_input("Drug Name:", value="", placeholder="Medicine Name")
-    p_batch = e2.text_input("Batch:", value="", placeholder="Batch")
-    p_expiry = e3.text_input("Expiry (MM-YY):", value="", placeholder="MM-YY")
-    p_qty = e4.number_input("Qty:", min_value=1, value=1)
-    p_srate = e5.number_input("Sales Rate:", min_value=0.0, value=0.0, format="%.2f")
-    p_prate = e6.number_input("P.Rate:", min_value=0.0, value=0.0, format="%.2f")
-    p_rack = e7.text_input("Rack:", value="", placeholder="Rack")
-    p_h1 = e8.selectbox("H1:", ["N", "Y"])
-    with e9:
-        st.write("")
-        st.write("")
-        if st.button("➕ Add to Cart", type="primary", use_container_width=True):
-            if p_drug.strip():
-                st.session_state.purchase_cart.append({
+    with st.form(key="purchase_form"):
+        h1, h2, h3, h4 = st.columns([2, 1.5, 1.2, 1.5])
+        wholesaler = h1.text_input(
+            "Wholesaler Name:", value="", placeholder="Enter Wholesaler"
+        )
+        inv_no_input = h2.text_input(
+            "Invoice No:", value="", placeholder="Enter Invoice No"
+        )
+        pur_date = h3.date_input("Date:", value=today_date)
+        calc_total = sum(
+            item["Qty"] * item["P.Rate"] for item in st.session_state.purchase_cart
+        )
+        inv_total = h4.number_input(
+            "Invoice Total (₹):",
+            min_value=0.0,
+            value=float(calc_total),
+            format="%.2f",
+        )
+
+        # Item Entry Row
+        e1, e2, e3, e4, e5, e6, e7, e8, e9 = st.columns(
+            [2.2, 1.2, 1.1, 0.8, 1.0, 1.0, 0.7, 0.8, 1.2]
+        )
+        p_drug = e1.text_input("Drug Name:", value="", placeholder="Medicine Name")
+        p_batch = e2.text_input("Batch:", value="", placeholder="Batch")
+        p_expiry = e3.text_input("Expiry (MM-YY):", value="", placeholder="MM-YY")
+        p_qty = e4.number_input("Qty:", min_value=1, value=1)
+        p_srate = e5.number_input(
+            "Sales Rate:", min_value=0.0, value=0.0, format="%.2f"
+        )
+        p_prate = e6.number_input(
+            "P.Rate:", min_value=0.0, value=0.0, format="%.2f"
+        )
+        p_rack = e7.text_input("Rack:", value="", placeholder="Rack")
+        p_h1 = e8.selectbox("H1:", ["N", "Y"])
+
+        submit_item = st.form_submit_button("➕ Add to Cart", type="primary")
+
+    if submit_item:
+        if p_drug.strip():
+            st.session_state.purchase_cart.append(
+                {
                     "S.No": len(st.session_state.purchase_cart) + 1,
                     "Drug Name": p_drug.strip().upper(),
                     "Batch": p_batch.strip().upper(),
@@ -383,14 +522,25 @@ elif st.session_state.active_tab == "Purchase View":
                     "Sales Rate": p_srate,
                     "P.Rate": p_prate,
                     "Rack": p_rack.strip(),
-                    "H1": p_h1
-                })
-                st.rerun()
-            else:
-                st.warning("Enter Drug Name!")
+                    "H1": p_h1,
+                }
+            )
+            st.rerun()
+        else:
+            st.warning("Enter Drug Name!")
 
     # Purchase Cart Table
-    pc_cols = ["S.No", "Drug Name", "Batch", "Expiry", "Qty", "Sales Rate", "P.Rate", "Rack", "H1"]
+    pc_cols = [
+        "S.No",
+        "Drug Name",
+        "Batch",
+        "Expiry",
+        "Qty",
+        "Sales Rate",
+        "P.Rate",
+        "Rack",
+        "H1",
+    ]
     if st.session_state.purchase_cart:
         df_pc = pd.DataFrame(st.session_state.purchase_cart)[pc_cols]
     else:
@@ -400,27 +550,35 @@ elif st.session_state.active_tab == "Purchase View":
     # Save Button
     sc1, sc2, sc3 = st.columns([2, 3, 2])
     with sc2:
-        if st.button("💾 Save Entire Invoice & Update Stock [F10]", type="primary", use_container_width=True):
+        if st.button(
+            "💾 Save Entire Invoice & Update Stock [F10]",
+            type="primary",
+            use_container_width=True,
+        ):
             if st.session_state.purchase_cart and inv_no_input.strip():
                 final_total = inv_total if inv_total > 0 else calc_total
-                st.session_state.purchases.append({
-                    "Purchase ID": f"P-{st.session_state.purchase_id_counter}",
-                    "Invoice No": inv_no_input.strip(),
-                    "Purchase Date": pur_date.strftime("%Y-%m-%d"),
-                    "Wholesaler Name": wholesaler.strip(),
-                    "Total Value": round(final_total, 2),
-                    "Items": st.session_state.purchase_cart.copy()
-                })
+                st.session_state.purchases.append(
+                    {
+                        "Purchase ID": f"P-{st.session_state.purchase_id_counter}",
+                        "Invoice No": inv_no_input.strip(),
+                        "Purchase Date": pur_date.strftime("%Y-%m-%d"),
+                        "Wholesaler Name": wholesaler.strip(),
+                        "Total Value": round(final_total, 2),
+                        "Items": st.session_state.purchase_cart.copy(),
+                    }
+                )
                 for item in st.session_state.purchase_cart:
-                    st.session_state.medicines.append({
-                        "name": item["Drug Name"],
-                        "schedule": "H1" if item["H1"] == "Y" else "General",
-                        "rack": item["Rack"],
-                        "batch": item["Batch"],
-                        "expiry": item["Expiry"],
-                        "rate": item["Sales Rate"],
-                        "stock": item["Qty"]
-                    })
+                    st.session_state.medicines.append(
+                        {
+                            "name": item["Drug Name"],
+                            "schedule": "H1" if item["H1"] == "Y" else "General",
+                            "rack": item["Rack"],
+                            "batch": item["Batch"],
+                            "expiry": item["Expiry"],
+                            "rate": item["Sales Rate"],
+                            "stock": item["Qty"],
+                        }
+                    )
                 st.session_state.purchase_id_counter += 1
                 st.session_state.purchase_cart = []
                 st.success("Invoice saved & Stock updated!")
@@ -437,15 +595,18 @@ elif st.session_state.active_tab == "Stock Inventory":
 elif st.session_state.active_tab == "Wanted List":
     st.subheader("Wanted List")
     low_stock = [m for m in st.session_state.medicines if m["stock"] < 20]
-    if low_stock: st.table(pd.DataFrame(low_stock))
-    else: st.info("All stocks are sufficient.")
+    if low_stock:
+        st.table(pd.DataFrame(low_stock))
+    else:
+        st.info("All stocks are sufficient.")
 
 # 5. DAILY CASH
 elif st.session_state.active_tab == "Daily Cash":
     st.subheader("Daily Cash Register")
     total_sales_amt = sum(s["Total"] for s in st.session_state.sales)
     st.metric("Total Sales", f"₹{total_sales_amt:.2f}")
-    if st.session_state.sales: st.table(pd.DataFrame(st.session_state.sales))
+    if st.session_state.sales:
+        st.table(pd.DataFrame(st.session_state.sales))
 
 # 6. EXPIRY ALERTS
 elif st.session_state.active_tab == "Expiry Alerts":
