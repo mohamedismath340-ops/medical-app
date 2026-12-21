@@ -92,4 +92,9 @@ st.markdown(
     .f7 button { background-color: #7e22ce !important; }
     .f8 button { background-color: #0f766e !important; }
     .f10 button { background-color: #4338ca !important; }
-    .f12 button { background-color
+    .f12 button { background-color: #334155 !important; }
+</style>
+""",
+    unsafe_allow_html=True,
+)
+
