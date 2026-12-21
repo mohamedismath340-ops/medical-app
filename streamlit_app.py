@@ -63,38 +63,4 @@ st.markdown(
         border-bottom: 2.5px solid #94a3b8;
     }
     .pur-title { font-weight: 900; font-size: 1.5rem; color: #1e293b; text-align: center; margin-bottom: 12px; }
-    .pur-section-title { font-weight: 800; font-size: 1.2rem; color: #0f172a; background: #e2e8f0; padding: 8px 12px; border-radius: 6px; margin: 12px 0 8px 0; }
-    .summary-box {
-        background-color: #004494;
-        color: white;
-        padding: 14px 18px;
-        border-radius: 6px;
-        margin: 10px 0;
-        font-weight: 800;
-        font-size: 1.25rem;
-        text-align: center;
-    }
-    
-    /* Table Text Size */
-    [data-testid="stDataFrame"] {
-        font-size: 1.15rem !important;
-    }
-    
-    /* Bottom F-Key Bar */
-    .f-bar { background: #0f172a; padding: 10px; border-radius: 6px; margin-top: 14px; }
-    .f-btn button {
-        width: 100%; border: none !important; color: white !important; font-weight: 800 !important;
-        font-size: 1rem !important; line-height: 1.4 !important; padding: 0.6rem 0.4rem !important;
-        min-height: 3.5rem !important; border-radius: 6px !important;
-    }
-    .f1 button { background-color: #1d4ed8 !important; }
-    .f2 button { background-color: #b91c1c !important; }
-    .f7 button { background-color: #7e22ce !important; }
-    .f8 button { background-color: #0f766e !important; }
-    .f10 button { background-color: #4338ca !important; }
-    .f12 button { background-color: #334155 !important; }
-</style>
-""",
-    unsafe_allow_html=True,
-)
-
+    .pur-section-title { font-weight: 800; font-size: 1.2rem; color: #0f172a; background: #e2e8f0; padding: 8px 12px; border-radius: 6px; margin
